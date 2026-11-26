@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Percent, Beaker, RefreshCw, Printer, Info, AlertTriangle } from 'lucide-react';
+import { Beaker, RefreshCw, Printer, Info, AlertTriangle } from 'lucide-react';
 import { PageHeader, Card, Input, Button } from '../components/UI';
 import { safeNum, formatScientific, UNITS } from '../utils';
 
@@ -79,7 +79,7 @@ const PercentSol: React.FC = () => {
     
     const count = [solute, total, percent].filter(v => v !== '').length;
     if (count !== 2) {
-      setError('Please fill exactly 2 fields (Solute, Total, or %) to solve for the 3rd.');
+      setError('Fill exactly two of solute, total and percentage to solve for the third.');
       return;
     }
 
@@ -128,12 +128,7 @@ const PercentSol: React.FC = () => {
         if (mode === 'ww') {
             totalBase = massInG;
         } else {
-            // Need Volume for w/v or v/v
-            // Technically possible if they give mass of solution for w/v, but rare. 
-            // We assume input unit matches mode requirement usually, or use density.
-            // For simplicity in this advanced calculator, if they ask for w/v but give solution mass, we need density.
-            // Let's assume for w/v and v/v, user provides Volume. If not, we'd need density.
-            // To keep it safe, if mode is w/v or v/v, ensure Total is Volume.
+            // w/v and v/v need the solution volume; convert the given mass with density.
             if (rho > 0) {
                  totalBase = massInG / rho; // mL
             } else {
@@ -273,7 +268,7 @@ const PercentSol: React.FC = () => {
                 <div className="grid grid-cols-1 gap-6">
                     {/* Solute */}
                     <Input 
-                        label={state.mode === 'vv' ? "Solute Volume" : "Solute Mass"}
+                        label={state.mode === 'vv' ? "Solute volume" : "Solute mass"}
                         name="solute"
                         value={state.solute}
                         onChange={handleChange}
@@ -302,11 +297,11 @@ const PercentSol: React.FC = () => {
                     {/* Total Solution */}
                     <div className="space-y-4">
                         <Input 
-                            label="Total Solution (Final)"
+                            label="Final solution"
                             name="total"
                             value={state.total}
                             onChange={handleChange}
-                            placeholder={state.lastSolvedFor === 'total' ? "Calculated" : "Total Amount"}
+                            placeholder={state.lastSolvedFor === 'total' ? "Calculated" : "Amount"}
                             className={state.lastSolvedFor === 'total' ? "ring-2 ring-emerald-500/20 rounded-2xl bg-emerald-50/30" : ""}
                             rightElement={
                                 <select name="totalUnit" value={state.totalUnit} onChange={handleChange} className="bg-transparent border-none text-sm font-semibold text-slate-600 py-1 cursor-pointer">
@@ -325,15 +320,15 @@ const PercentSol: React.FC = () => {
 
                         {/* Density Input - Show if calculating w/w with volume, OR if unit types mismatch for w/v */}
                         {needsDensity && (
-                             <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100 animate-fadeIn">
+                             <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100">
                                  <div className="flex items-center mb-2">
                                      <Info size={14} className="text-blue-500 mr-2" />
-                                     <span className="text-xs font-bold text-blue-700 uppercase">Density Required</span>
+                                     <span className="text-xs font-bold text-blue-700">Density needed</span>
                                  </div>
                                  <p className="text-xs text-blue-600 mb-3">
                                      {isWWVol
-                                       ? <>You are calculating <b>% w/w</b> but specified a <b>Volume</b>. Density is needed to convert volume to mass.</>
-                                       : <>You are calculating <b>% {state.mode === 'wv' ? 'w/v' : 'v/v'}</b> but specified a <b>Mass</b>. Density is needed to convert mass to volume.</>}
+                                       ? <>% w/w with a solution volume: density converts the volume to mass.</>
+                                       : <>% {state.mode === 'wv' ? 'w/v' : 'v/v'} with a solution mass: density converts the mass to volume.</>}
                                  </p>
                                  <Input 
                                     label="Density (ρ)" 
@@ -365,7 +360,7 @@ const PercentSol: React.FC = () => {
                     </div>
                 )}
 
-                <Button onClick={calculate} size="lg" className="w-full shadow-xl shadow-slate-900/10" variant="pink">
+                <Button onClick={calculate} size="lg" className="w-full" variant="pink">
                     Calculate
                 </Button>
              </div>
@@ -374,14 +369,14 @@ const PercentSol: React.FC = () => {
 
         {/* Results */}
         <div className="lg:col-span-5 space-y-6">
-            <Card title="Guide" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+            <Card title="Result" className="h-full">
                 {state.lastSolvedFor ? (
-                    <div className="space-y-6 animate-fadeIn">
+                    <div className="space-y-6">
                         
-                        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <div className="bg-white p-6 rounded-2xl border border-slate-200">
                             <h4 className="font-bold text-slate-900 mb-4 flex items-center">
                                 <Beaker className="mr-2 text-pink-500" size={20} />
-                                Preparation Steps
+                                Preparation
                             </h4>
                             <div className="space-y-4 text-slate-600 leading-relaxed text-sm">
                                 {state.lastSolvedFor === 'solute' && (
@@ -396,16 +391,16 @@ const PercentSol: React.FC = () => {
                                     </>
                                 )}
                                 {state.lastSolvedFor === 'total' && (
-                                    <p>Using <span className="font-bold text-slate-900">{state.solute} {state.soluteUnit}</span> of solute allows you to prepare <span className="font-bold text-slate-900">{formatScientific(safeNum(state.total))} {state.totalUnit}</span> of {state.percent}% solution.</p>
+                                    <p>Using <span className="font-bold text-slate-900">{state.solute} {state.soluteUnit}</span> of solute makes <span className="font-bold text-slate-900">{formatScientific(safeNum(state.total))} {state.totalUnit}</span> of {state.percent}% solution.</p>
                                 )}
                                 {state.lastSolvedFor === 'percent' && (
-                                    <p>The resulting concentration is <span className="font-bold text-slate-900">{formatScientific(safeNum(state.percent))}% {state.mode === 'wv' ? 'w/v' : state.mode === 'vv' ? 'v/v' : 'w/w'}</span>.</p>
+                                    <p>Concentration: <span className="font-bold text-slate-900">{formatScientific(safeNum(state.percent))}% {state.mode === 'wv' ? 'w/v' : state.mode === 'vv' ? 'v/v' : 'w/w'}</span>.</p>
                                 )}
                             </div>
                         </div>
 
                         <div className="bg-slate-100 p-4 rounded-xl text-xs font-mono text-slate-600 space-y-2">
-                             <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">Math Breakdown</div>
+                             <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">Working</div>
                              {state.mode === 'wv' && <p>Percent (w/v) = (Mass Solute [g] / Vol Solution [mL]) × 100</p>}
                              {state.mode === 'vv' && <p>Percent (v/v) = (Vol Solute [mL] / Vol Solution [mL]) × 100</p>}
                              {state.mode === 'ww' && <p>Percent (w/w) = (Mass Solute [g] / Mass Solution [g]) × 100</p>}
@@ -423,11 +418,7 @@ const PercentSol: React.FC = () => {
                         </div>
                     </div>
                 ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                        <Percent size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                        <p className="font-medium text-slate-500">Ready to calculate</p>
-                        <p className="text-sm mt-2 max-w-[200px]">Select a mode (w/v, v/v, or w/w) and fill in 2 values.</p>
-                    </div>
+                    <p className="text-sm text-slate-500 py-6">Enter two of solute, total and percentage.</p>
                 )}
             </Card>
         </div>

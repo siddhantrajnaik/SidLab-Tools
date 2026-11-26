@@ -38,8 +38,8 @@ const MediaStocks: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Antibiotic Stocks"
-        description="Working concentrations, how much stock to add, and how to make the stock."
+        title="Antibiotic stocks"
+        description="Working concentrations, stock volume to add, and stock preparation."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -72,9 +72,9 @@ const MediaStocks: React.FC = () => {
               </table>
             </div>
             <p className="text-[11px] text-slate-400 mt-4 leading-relaxed">
-              From Addgene ("Pouring LB Agar Plates") and Gold Biotechnology, which agree on every concentration here.
-              Both make stocks at 1000×, so the working concentration is a 1 : 1000 dilution. Store stocks at −20 °C
-              (Gold Biotechnology). Add antibiotic to agar only once it has cooled to about 60 °C (Addgene).
+              Addgene ("Pouring LB Agar Plates") and Gold Biotechnology agree on every concentration here. Stocks
+              are 1000× (a 1 : 1000 dilution to working), stored at −20 °C (Gold Biotechnology). Add to agar only
+              once it has cooled to about 60 °C (Addgene).
             </p>
           </Card>
         </div>
@@ -146,8 +146,8 @@ const MediaStocks: React.FC = () => {
             </table>
             <div className="flex items-start p-4 mt-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
               <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
-              These ranges were reported for the lines shown (Gold Biotechnology, Table 1) and do not transfer.
-              Determine the concentration for your own cells with a kill curve.
+              Ranges reported for the lines shown (Gold Biotechnology, Table 1); they do not transfer. Run a kill
+              curve on your own cells.
             </div>
           </div>
           <div className="lg:col-span-5 space-y-4">

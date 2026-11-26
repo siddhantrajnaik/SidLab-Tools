@@ -27,8 +27,8 @@ const CopyNumber: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Copy Number"
-        description="Copies from mass, mass for a copy number, and a dilution series for qPCR standards."
+        title="Copy number"
+        description="Copies from mass, mass for a copy number, and qPCR standard dilutions."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -52,9 +52,9 @@ const CopyNumber: React.FC = () => {
               <div className="flex items-start text-xs text-slate-500 leading-relaxed">
                 <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
                 <p>
-                  Uses {MW_PER_UNIT[molecule]} g/mol per {unit}, the same average the Ligation and DNA/RNA tools use.
-                  Some calculators use 650 for dsDNA; the two differ by 1.5%. An average base pair is 617.9 g/mol
-                  as the free acid and 661.9 as the sodium salt.
+                  Uses {MW_PER_UNIT[molecule]} g/mol per {unit}, as the Ligation and DNA/RNA tools do. Some
+                  calculators use 650 for dsDNA, 1.5% lower. An average base pair is 617.9 g/mol as the free
+                  acid and 661.9 as the sodium salt.
                 </p>
               </div>
             </div>
@@ -62,7 +62,7 @@ const CopyNumber: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7">
-          <Card title="Copies" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+          <Card title="Copies" className="bg-slate-50 h-full">
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -128,7 +128,7 @@ const CopyNumber: React.FC = () => {
                 </table>
                 {series.steps.some(s => s.tooSmall) && (
                   <p className="text-xs text-amber-700 mt-3">
-                    Highlighted transfers are under 1 µL, where pipetting error dominates. Make an intermediate dilution of the stock first.
+                    Highlighted transfers are under 1 µL, where pipetting error dominates; make an intermediate dilution of the stock first.
                   </p>
                 )}
                 <p className="text-xs text-slate-500 mt-3">"Left" is what remains once the next tube has been made from it.</p>

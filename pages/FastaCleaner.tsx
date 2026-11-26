@@ -128,18 +128,18 @@ const FastaCleaner: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="FASTA Cleaner" 
-        description="Format, validate, and clean DNA/Protein FASTA files. Intelligently strips numbers (NCBI style) and whitespace."
+        title="FASTA cleaner"
+        description="Strips numbers and whitespace, rewraps lines, flags non-sequence characters."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-[calc(100vh-250px)] min-h-[600px]">
         
         {/* INPUT COLUMN */}
         <div className="flex flex-col h-full space-y-4">
-            <Card className="flex-1 flex flex-col p-0 overflow-hidden shadow-md">
+            <Card className="flex-1 flex flex-col p-0 overflow-hidden">
                 <div className="bg-slate-50 border-b border-slate-200 p-4 flex justify-between items-center">
                     <h3 className="font-bold text-slate-700 flex items-center">
-                        <Upload size={18} className="mr-2 text-pink-500"/> Input Sequence
+                        <Upload size={18} className="mr-2 text-pink-500"/> Input
                     </h3>
                     <div className="flex space-x-2">
                         <button 
@@ -152,7 +152,7 @@ const FastaCleaner: React.FC = () => {
                             onClick={() => fileInputRef.current?.click()}
                             className="text-xs font-bold text-pink-600 bg-pink-50 hover:bg-pink-100 px-3 py-1 rounded border border-pink-200 transition-colors"
                         >
-                            Upload File
+                            Upload file
                         </button>
                         <input 
                             type="file" 
@@ -171,7 +171,7 @@ Standard FASTA:
 >Seq1
 AGCT TAGC
 
-NCBI Style (Raw):
+NCBI style (raw):
 1 agct agct
 61 atgc atgc`}
                     value={input}
@@ -184,21 +184,21 @@ NCBI Style (Raw):
                 <div className="flex items-center justify-between">
                      <div className="flex items-center space-x-4">
                          <div className="w-32">
-                             <label className="text-xs font-bold text-slate-400 uppercase mb-1 block">Line Wrap</label>
+                             <label className="text-xs font-bold text-slate-400 uppercase mb-1 block">Line wrap</label>
                              <Select 
                                 value={wrapLength} 
                                 onChange={(e) => setWrapLength(parseInt(e.target.value))}
                                 className="py-2"
                              >
-                                 <option value={0}>No Wrap (1 line)</option>
+                                 <option value={0}>No wrap (1 line)</option>
                                  <option value={60}>60 chars</option>
                                  <option value={70}>70 chars</option>
                                  <option value={80}>80 chars</option>
                              </Select>
                          </div>
                      </div>
-                     <Button onClick={handleClean} size="lg" className="px-8 shadow-xl shadow-pink-900/10 bg-pink-500 hover:bg-pink-600 text-white" icon={<ArrowRight size={18} />}>
-                        Clean & Format
+                     <Button onClick={handleClean} size="lg" className="px-8 bg-pink-500 hover:bg-pink-600 text-white" icon={<ArrowRight size={18} />}>
+                        Clean and format
                      </Button>
                 </div>
             </div>
@@ -206,10 +206,10 @@ NCBI Style (Raw):
 
         {/* OUTPUT COLUMN */}
         <div className="flex flex-col h-full space-y-4">
-             <Card className="flex-1 flex flex-col p-0 overflow-hidden shadow-md border-pink-500/20">
+             <Card className="flex-1 flex flex-col p-0 overflow-hidden border-pink-500/20">
                 <div className="bg-pink-50/50 border-b border-pink-100 p-4 flex justify-between items-center">
                     <h3 className="font-bold text-pink-800 flex items-center">
-                        <AlignLeft size={18} className="mr-2 text-pink-500"/> Cleaned Output
+                        <AlignLeft size={18} className="mr-2 text-pink-500"/> Cleaned output
                     </h3>
                     <div className="flex space-x-2">
                         {output && (
@@ -237,14 +237,14 @@ NCBI Style (Raw):
                         className="absolute inset-0 w-full h-full p-4 font-mono text-xs md:text-sm resize-none bg-slate-50 focus:outline-none text-slate-700"
                         value={output}
                         readOnly
-                        placeholder="Cleaned sequences will appear here..."
+                        placeholder="Cleaned sequences"
                     />
                 </div>
             </Card>
 
             {/* Stats Panel */}
-            <div className={`p-4 rounded-2xl border transition-all ${stats ? 'bg-white border-slate-200 shadow-sm' : 'bg-transparent border-transparent'}`}>
-                {stats ? (
+            {stats && (
+            <div className="p-4 rounded-2xl border bg-white border-slate-200">
                     <div className="flex justify-between items-center">
                          <div className="flex space-x-6">
                              <div>
@@ -252,14 +252,14 @@ NCBI Style (Raw):
                                  <div className="text-xl font-bold text-slate-900">{stats.seqs}</div>
                              </div>
                              <div>
-                                 <div className="text-xs font-bold text-slate-400 uppercase">Total BP</div>
+                                 <div className="text-xs font-bold text-slate-400 uppercase">Total bp</div>
                                  <div className="text-xl font-bold text-slate-900">{stats.bp.toLocaleString()}</div>
                              </div>
                          </div>
                          {stats.errors > 0 ? (
                              <div className="flex items-center text-amber-600 bg-amber-50 px-3 py-2 rounded-lg border border-amber-100">
                                  <AlertTriangle size={18} className="mr-2" />
-                                 <span className="text-sm font-bold">{stats.errors} seqs have non-standard chars</span>
+                                 <span className="text-sm font-bold">{stats.errors} {stats.errors === 1 ? 'sequence has' : 'sequences have'} non-standard characters</span>
                              </div>
                          ) : (
                              <div className="flex items-center text-emerald-600 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-100">
@@ -268,12 +268,8 @@ NCBI Style (Raw):
                              </div>
                          )}
                     </div>
-                ) : (
-                    <div className="text-center text-slate-400 text-sm py-2">
-                        Ready to process.
-                    </div>
-                )}
             </div>
+            )}
         </div>
       </div>
     </div>

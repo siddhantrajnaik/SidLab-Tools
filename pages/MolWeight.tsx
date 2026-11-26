@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, Printer, Beaker, AlertTriangle, ArrowRight } from 'lucide-react';
+import { RefreshCw, Printer, AlertTriangle } from 'lucide-react';
 import { PageHeader, Card, Input, Button } from '../components/UI';
 import { safeNum, formatScientific } from '../utils';
 import { parseFormula, formatFormula, massPercent } from '../lib/formula';
@@ -39,8 +39,8 @@ const MolWeight: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Molecular Weight"
-        description="Molecular weight from a chemical formula, and how much to weigh out."
+        title="Molecular weight"
+        description="Molecular weight from a chemical formula, and the mass to weigh out."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -53,7 +53,7 @@ const MolWeight: React.FC = () => {
           }>
             <div className="space-y-5">
               <div>
-                <label className="text-sm font-semibold text-slate-900 ml-1 mb-2 block">Chemical Formula</label>
+                <label className="text-sm font-semibold text-slate-900 ml-1 mb-2 block">Chemical formula</label>
                 <input
                   value={formula}
                   onChange={e => setFormula(e.target.value)}
@@ -106,11 +106,11 @@ const MolWeight: React.FC = () => {
         </div>
 
         <div className="lg:col-span-6 space-y-6">
-          <Card title="Result" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+          <Card title="Result" className="h-full">
             {parsed.mass > 0 ? (
-              <div className="space-y-6 animate-fadeIn">
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Molecular Weight</p>
+              <div className="space-y-6">
+                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Molecular weight</p>
                   <div className="flex items-baseline">
                     <span className="text-4xl font-bold text-slate-900 mr-2">{parsed.mass.toFixed(3)}</span>
                     <span className="text-lg font-medium text-slate-500">g/mol</span>
@@ -121,7 +121,7 @@ const MolWeight: React.FC = () => {
                 </div>
 
                 {safeNum(molarity) > 0 && safeNum(volume) > 0 && (
-                  <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                  <div className="p-6 rounded-2xl border border-slate-200">
                     <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Weigh out</p>
                     <div className="flex items-baseline">
                       <span className="text-3xl font-bold text-rose-600 mr-2">{formatScientific(grams, 4)}</span>
@@ -138,7 +138,7 @@ const MolWeight: React.FC = () => {
 
                 <div>
                   <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide mb-3">Composition</h4>
-                  <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
+                  <div className="rounded-2xl border border-slate-200 overflow-hidden">
                     <table className="w-full text-sm">
                       <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
                         <tr>
@@ -161,22 +161,15 @@ const MolWeight: React.FC = () => {
                     </table>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-2 px-1">
-                    Atomic weights from NIST. Elements whose isotopic composition varies in nature
-                    are given as an interval; the midpoint is used.
+                    Atomic weights from NIST; for elements whose isotopic composition varies in
+                    nature, CIAAW's conventional values (2024).
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                <Beaker size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                <p className="font-medium text-slate-500">Enter a formula</p>
-                <p className="text-sm mt-2 max-w-[220px]">Then pair it with a concentration and volume to get the mass to weigh out.</p>
-                <div className="mt-4 flex items-center text-xs text-slate-400">
-                  <span className="font-mono">C6H12O6</span>
-                  <ArrowRight size={12} className="mx-2" />
-                  <span>180.156 g/mol</span>
-                </div>
-              </div>
+              <p className="text-sm text-slate-500 py-8 text-center">
+                Enter a formula, e.g. <span className="font-mono">C6H12O6</span>.
+              </p>
             )}
           </Card>
         </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, Calculator, ArrowRightLeft } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { PageHeader, Card, Input, Button, Select } from '../components/UI';
 import { safeNum, formatScientific } from '../utils';
 import { percentTfromA, aFromPercentT } from '../lib/labmath';
@@ -162,8 +162,8 @@ const Logarithm: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Logarithm Calculator" 
-        description="Compute Logs, Exponents, and common Laboratory conversions (pH, pKa)."
+        title="Logarithm calculator" 
+        description="Logarithms, antilogs, and pH, pKa and absorbance conversions."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -209,11 +209,11 @@ const Logarithm: React.FC = () => {
                                  <option value="10">Base 10 (log)</option>
                                  <option value="e">Base e (ln)</option>
                                  <option value="2">Base 2 (binary)</option>
-                                 <option value="custom">Custom Base</option>
+                                 <option value="custom">Custom base</option>
                              </Select>
                              {state.baseType === 'custom' && (
                                  <Input 
-                                    label="Custom Base" 
+                                    label="Custom base" 
                                     name="customBase" 
                                     value={state.customBase} 
                                     onChange={handleInputChange} 
@@ -223,7 +223,7 @@ const Logarithm: React.FC = () => {
                         </div>
 
                         <Input 
-                            label={state.mode === 'log' ? "Input Value (x)" : "Exponent (y)"} 
+                            label={state.mode === 'log' ? "Input value (x)" : "Exponent (y)"} 
                             name="inputValue"
                             value={state.inputValue}
                             onChange={handleInputChange}
@@ -232,14 +232,14 @@ const Logarithm: React.FC = () => {
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        <Select label="Conversion Type" name="converterType" value={state.converterType} onChange={handleInputChange}>
+                        <Select label="Conversion" name="converterType" value={state.converterType} onChange={handleInputChange}>
                              <option value="ph">pH ↔ [H+]</option>
                              <option value="pka">pKa ↔ Ka</option>
                              <option value="abs">Absorbance ↔ %T</option>
                         </Select>
 
                         <Input 
-                            label="Input Value" 
+                            label="Input value" 
                             name="inputValue"
                             value={state.inputValue}
                             onChange={handleInputChange}
@@ -254,7 +254,7 @@ const Logarithm: React.FC = () => {
                     </div>
                 )}
 
-                <Button onClick={calculate} size="lg" className="w-full bg-violet-600 hover:bg-violet-700 shadow-violet-500/20 text-white">
+                <Button onClick={calculate} size="lg" className="w-full bg-violet-600 hover:bg-violet-700 text-white">
                     Calculate
                 </Button>
              </div>
@@ -263,14 +263,14 @@ const Logarithm: React.FC = () => {
 
         {/* Results */}
         <div className="lg:col-span-6 space-y-6">
-            <Card title="Results" className="h-full bg-slate-50/50 border-2 border-dashed border-slate-200">
+            <Card title="Result" className="h-full">
                 {result !== null ? (
-                    <div className="space-y-8 animate-fadeIn">
+                    <div className="space-y-8">
                         
                         {state.mode !== 'converter' ? (
-                            <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm text-center">
-                                <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">
-                                    {state.mode === 'log' ? 'Logarithm Result' : 'Antilog Result'}
+                            <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center">
+                                <h4 className="text-sm font-semibold text-slate-500 mb-2">
+                                    {state.mode === 'log' ? 'Logarithm' : 'Antilog'}
                                 </h4>
                                 <div className="text-5xl font-bold text-violet-600 mb-2">
                                     {formatScientific(parseFloat(result), 4)}
@@ -295,16 +295,16 @@ const Logarithm: React.FC = () => {
                                     if (data.type === 'ph') {
                                         return (
                                             <>
-                                                <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                                                    <div className="text-xs font-bold text-slate-400 uppercase mb-1">If input is pH...</div>
+                                                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                                                    <div className="text-xs font-semibold text-slate-500 mb-1">If the input is pH</div>
                                                     <div className="flex justify-between items-baseline">
                                                         <span className="text-lg font-bold text-slate-700">[H⁺] =</span>
                                                         <span className="text-2xl font-bold text-violet-600">{formatScientific(data.valA)} M</span>
                                                     </div>
                                                 </div>
                                                 {data.valB !== null && (
-                                                    <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                                                        <div className="text-xs font-bold text-slate-400 uppercase mb-1">If input is [H⁺]...</div>
+                                                    <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                                                        <div className="text-xs font-semibold text-slate-500 mb-1">If the input is [H⁺]</div>
                                                         <div className="flex justify-between items-baseline">
                                                             <span className="text-lg font-bold text-slate-700">pH =</span>
                                                             <span className="text-2xl font-bold text-emerald-600">{data.valB.toFixed(2)}</span>
@@ -316,16 +316,16 @@ const Logarithm: React.FC = () => {
                                     } else if (data.type === 'pka') {
                                         return (
                                             <>
-                                                <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                                                    <div className="text-xs font-bold text-slate-400 uppercase mb-1">If input is pKa...</div>
+                                                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                                                    <div className="text-xs font-semibold text-slate-500 mb-1">If the input is pKa</div>
                                                     <div className="flex justify-between items-baseline">
                                                         <span className="text-lg font-bold text-slate-700">Ka =</span>
                                                         <span className="text-2xl font-bold text-violet-600">{formatScientific(data.valA)}</span>
                                                     </div>
                                                 </div>
                                                 {data.valB !== null && (
-                                                    <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                                                        <div className="text-xs font-bold text-slate-400 uppercase mb-1">If input is Ka...</div>
+                                                    <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                                                        <div className="text-xs font-semibold text-slate-500 mb-1">If the input is Ka</div>
                                                         <div className="flex justify-between items-baseline">
                                                             <span className="text-lg font-bold text-slate-700">pKa =</span>
                                                             <span className="text-2xl font-bold text-emerald-600">{data.valB.toFixed(2)}</span>
@@ -337,16 +337,16 @@ const Logarithm: React.FC = () => {
                                     } else if (data.type === 'abs') {
                                         return (
                                             <>
-                                                <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                                                    <div className="text-xs font-bold text-slate-400 uppercase mb-1">If input is Absorbance...</div>
+                                                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                                                    <div className="text-xs font-semibold text-slate-500 mb-1">If the input is absorbance</div>
                                                     <div className="flex justify-between items-baseline">
                                                         <span className="text-lg font-bold text-slate-700">%T =</span>
                                                         <span className="text-2xl font-bold text-violet-600">{data.valA.toFixed(1)} %</span>
                                                     </div>
                                                 </div>
                                                 {data.valB !== null && (
-                                                    <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                                                        <div className="text-xs font-bold text-slate-400 uppercase mb-1">If input is %T...</div>
+                                                    <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                                                        <div className="text-xs font-semibold text-slate-500 mb-1">If the input is %T</div>
                                                         <div className="flex justify-between items-baseline">
                                                             <span className="text-lg font-bold text-slate-700">Abs =</span>
                                                             <span className="text-2xl font-bold text-emerald-600">{data.valB.toFixed(3)}</span>
@@ -361,19 +361,11 @@ const Logarithm: React.FC = () => {
                         )}
                     </div>
                 ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                        {state.mode === 'converter' ? (
-                            <ArrowRightLeft size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                        ) : (
-                            <Calculator size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                        )}
-                        <p className="font-medium text-slate-500">Ready to calculate</p>
-                        <p className="text-sm mt-2 max-w-[200px]">
-                            {state.mode === 'log' ? 'Enter a value to find its logarithm.' : 
-                             state.mode === 'antilog' ? 'Enter an exponent to find the value.' : 
-                             'Enter a value to convert between lab scales.'}
-                        </p>
-                    </div>
+                    <p className="text-sm text-slate-500 py-12 text-center">
+                        {state.mode === 'log' ? 'Enter x to compute its logarithm.' :
+                         state.mode === 'antilog' ? 'Enter an exponent y.' :
+                         'Enter a value to convert.'}
+                    </p>
                 )}
             </Card>
         </div>

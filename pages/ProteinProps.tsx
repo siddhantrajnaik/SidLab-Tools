@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, Printer, Dna, Info } from 'lucide-react';
+import { RefreshCw, Printer, Info } from 'lucide-react';
 import { PageHeader, Card, Button } from '../components/UI';
 import {
   cleanProtein, aaCounts, proteinMass, proteinAtoms, AA_NAMES,
@@ -15,7 +15,7 @@ const EXAMPLES = [
 ];
 
 const Stat: React.FC<{ label: string; value: string; unit?: string; hint?: string }> = ({ label, value, unit, hint }) => (
-  <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
     <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</p>
     <div className="flex items-baseline">
       <span className="text-2xl font-bold text-slate-900">{value}</span>
@@ -42,7 +42,7 @@ const ProteinProps: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Protein Properties"
+        title="Protein properties"
         description="Molecular weight, pI, extinction coefficient and hydropathy from a sequence."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
@@ -112,30 +112,22 @@ const ProteinProps: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          <Card title="Result" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+          <Card title="Result" className="h-full">
             {seq ? (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   <Stat label="Molecular weight" value={mass.toFixed(2)} unit="Da" hint={`${(mass / 1000).toFixed(2)} kDa`} />
                   <Stat label="Isoelectric point" value={pI.toFixed(2)} hint={`net charge ${chargeAtPh(seq, 7).toFixed(1)} at pH 7`} />
                   <Stat label="GRAVY" value={gravy(seq).toFixed(3)} hint={gravy(seq) > 0 ? 'hydrophobic overall' : 'hydrophilic overall'} />
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <p className="text-sm font-bold text-slate-400 uppercase tracking-wider">A280 quantification</p>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Feed the molar coefficient straight into the Protein Concentration tool.
-                      </p>
-                    </div>
-                  </div>
+                <div className="p-6 rounded-2xl border border-slate-200">
+                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">A280 quantification</p>
 
                   {ext.reduced === 0 ? (
                     <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
                       <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
-                      No Trp, Tyr or Cys — this protein does not absorb at 280 nm, so A280 cannot
-                      be used to quantify it. Use a Bradford or BCA assay instead.
+                      No Trp, Tyr or Cys, so no absorbance at 280 nm. Quantify by Bradford or BCA instead.
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -155,8 +147,8 @@ const ProteinProps: React.FC = () => {
                       ) : (
                         <div className="text-xs text-slate-500 leading-relaxed sm:pt-5">
                           {counts.C === 0
-                            ? 'No cysteines, so nothing changes on oxidation — this one coefficient is the whole story.'
-                            : 'A single cysteine cannot pair into a cystine, so the oxidised coefficient is the same.'}
+                            ? 'No cysteines; the oxidised coefficient is the same.'
+                            : 'A single cysteine cannot form a cystine; the oxidised coefficient is the same.'}
                         </div>
                       )}
                     </div>
@@ -167,7 +159,7 @@ const ProteinProps: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                <div className="p-6 rounded-2xl border border-slate-200">
                   <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Net charge against pH</p>
                   <div className="flex items-end gap-1 h-24">
                     {Array.from({ length: 28 }, (_, i) => {
@@ -194,27 +186,18 @@ const ProteinProps: React.FC = () => {
                     <span>pH 14</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-3">
-                    A protein is least soluble at its pI, where it carries no net charge.{' '}
-                    {(chargedFraction(seq) * 100).toFixed(0)}% of these residues are ionisable.
+                    {(chargedFraction(seq) * 100).toFixed(0)}% of residues are ionisable.
                   </p>
                 </div>
 
                 <p className="text-[11px] text-slate-400 px-1 leading-relaxed">
-                  Extinction coefficients from Pace et al., Protein Sci 4:2411 (1995). pI from the
-                  Bjellqvist pKa set used by ExPASy Compute pI/Mw. Hydropathy from Kyte &amp; Doolittle
-                  (1982). Residue masses are derived from NIST atomic weights, so they agree with the
-                  Molecular Weight tool exactly.
+                  Extinction coefficients: Pace et al., Protein Sci 4:2411 (1995). pI: Bjellqvist pKa
+                  set, as in ExPASy Compute pI/Mw. Hydropathy: Kyte &amp; Doolittle (1982). Residue
+                  masses from NIST atomic weights, matching the Molecular weight tool.
                 </p>
               </div>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-16">
-                <Dna size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                <p className="font-medium text-slate-500">Paste a sequence</p>
-                <p className="text-sm mt-2 max-w-[260px]">
-                  One-letter codes. You get the weight, the pI, and the extinction coefficient the
-                  A280 calculation needs.
-                </p>
-              </div>
+              <p className="text-sm text-slate-500 py-8 text-center">Paste a one-letter amino acid sequence.</p>
             )}
           </Card>
         </div>

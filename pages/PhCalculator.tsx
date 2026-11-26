@@ -110,15 +110,15 @@ const PhCalculator: React.FC = () => {
     <div className="space-y-8">
       <PageHeader 
         title="pH Calculator" 
-        description="Calculate pH for strong acids, weak acids, and buffer solutions."
+        description="pH of strong acids and bases, weak acids, and buffers."
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         
         {/* Section 1: Strong Acid/Base */}
-        <Card title="Strong Acid / Base" className="flex flex-col h-full border-t-4 border-t-pink-500">
+        <Card title="Strong acid or base" className="flex flex-col h-full">
            <div className="space-y-6 flex-1">
-             <div className="bg-pink-50 p-4 rounded-xl text-sm text-pink-800 leading-relaxed">
+             <div className="bg-slate-50 p-4 rounded-xl text-sm text-slate-700 leading-relaxed border border-slate-200">
                Complete dissociation, plus the H⁺ already in the water — so a very dilute
                acid tends to pH 7 instead of crossing it.<br/>
                <span className="font-mono text-xs">[H⁺] = (C + √(C² + 4K<sub>w</sub>)) / 2</span>
@@ -126,8 +126,8 @@ const PhCalculator: React.FC = () => {
 
              <div className="grid grid-cols-2 gap-4">
                 <Select label="Type" value={strongType} onChange={(e) => setStrongType(e.target.value as any)}>
-                   <option value="acid">Strong Acid</option>
-                   <option value="base">Strong Base</option>
+                   <option value="acid">Strong acid</option>
+                   <option value="base">Strong base</option>
                 </Select>
                 <Input 
                   label="Concentration" 
@@ -164,9 +164,9 @@ const PhCalculator: React.FC = () => {
         </Card>
 
         {/* Section 2: Weak Acid */}
-        <Card title="Weak Acid (via pKa)" className="flex flex-col h-full border-t-4 border-t-emerald-500">
+        <Card title="Weak acid" className="flex flex-col h-full">
            <div className="space-y-6 flex-1">
-             <div className="bg-emerald-50 p-4 rounded-xl text-sm text-emerald-800 leading-relaxed">
+             <div className="bg-slate-50 p-4 rounded-xl text-sm text-slate-700 leading-relaxed border border-slate-200">
                Solves the equilibrium exactly, so it holds even when the acid is strong or
                dilute enough to dissociate substantially.<br/>
                <span className="font-mono text-xs">[H⁺] = K<sub>w</sub>/[H⁺] + C·K<sub>a</sub>/(K<sub>a</sub> + [H⁺])</span>
@@ -214,20 +214,20 @@ const PhCalculator: React.FC = () => {
         </Card>
 
         {/* Section 3: Buffer */}
-        <Card title="Buffer Calculation" className="flex flex-col h-full border-t-4 border-t-blue-500">
+        <Card title="Buffer" className="flex flex-col h-full">
            <div className="space-y-6 flex-1">
-             <div className="bg-blue-50 p-4 rounded-xl text-sm text-blue-800 leading-relaxed">
-               Henderson-Hasselbalch Eq.<br/>
+             <div className="bg-slate-50 p-4 rounded-xl text-sm text-slate-700 leading-relaxed border border-slate-200">
+               Henderson–Hasselbalch equation.<br/>
                <span className="font-mono text-xs">pH = pKa + log([Base]/[Acid])</span>
              </div>
 
-             {/* Presets Panel */}
+             {/* Presets read from lib/buffers.ts (pKa at 25 °C) */}
              <div className="flex flex-wrap gap-2 mb-2">
                 {COMMON_BUFFERS.map(b => (
                     <button 
                         key={b.id}
                         onClick={() => loadPreset(b.pKa25)}
-                        className="px-2 py-1 text-xs font-semibold bg-white border border-slate-200 text-slate-600 rounded-md hover:border-blue-300 hover:text-blue-600 transition-colors"
+                        className="px-2 py-1 text-xs font-semibold bg-white border border-slate-200 text-slate-600 rounded-md hover:border-pink-300 hover:text-pink-600 transition-colors"
                     >
                         {b.name} <span className="text-slate-400 font-mono">{b.pKa25.toFixed(2)}</span>
                     </button>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, Copy, Check, Dna, ArrowLeftRight } from 'lucide-react';
+import { RefreshCw, Copy, Check } from 'lucide-react';
 import { PageHeader, Card, Button } from '../components/UI';
 import {
   cleanSequence, complement, reverseComplement, translate, gcFraction, composition, AVG_MW,
@@ -70,13 +70,13 @@ const SeqToolkit: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Sequence Toolkit"
-        description="Reverse complement, translate and inspect a DNA sequence."
+        title="Sequence toolkit"
+        description="Reverse complement, six-frame translation and composition of a DNA sequence."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5 space-y-6">
-          <Card title="DNA Sequence" action={
+          <Card title="DNA sequence" action={
             <Button variant="ghost" size="sm" onClick={() => setInput('')} className="text-slate-500">
               <RefreshCw size={16} className="mr-2" /> Clear
             </Button>
@@ -142,28 +142,22 @@ const SeqToolkit: React.FC = () => {
           </div>
 
           {!seq ? (
-            <Card className="bg-slate-50/50 border-dashed border-2 border-slate-200">
-              <div className="flex flex-col items-center justify-center text-center text-slate-400 py-16">
-                {view === 'transform'
-                  ? <ArrowLeftRight size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                  : <Dna size={48} className="mb-4 text-slate-300" strokeWidth={1} />}
-                <p className="font-medium text-slate-500">Paste a sequence to begin</p>
-                <p className="text-sm mt-2 max-w-[240px]">Everything is computed in your browser — nothing is uploaded.</p>
-              </div>
-            </Card>
+            <p className="text-sm text-slate-400 px-1 py-8 text-center border border-dashed border-slate-200 rounded-2xl">
+              Paste a DNA sequence. It is processed in your browser, not uploaded.
+            </p>
           ) : view === 'transform' ? (
-            <div className="space-y-4 animate-fadeIn">
+            <div className="space-y-4">
               <SeqBlock title="Reverse complement" seq={reverseComplement(seq)} note="5' → 3'" />
               <SeqBlock title="Complement" seq={complement(seq)} note="3' → 5'" />
               <SeqBlock title="Reverse" seq={seq.split('').reverse().join('')} />
               <SeqBlock title="Input (cleaned)" seq={seq} note={`${seq.length} nt`} />
             </div>
           ) : (
-            <div className="space-y-4 animate-fadeIn">
+            <div className="space-y-4">
               {longestOrf && (
                 <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
                   <p className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-1">
-                    Longest ORF — frame {longestOrf.frame}, {longestOrf.length} aa
+                    Longest ORF — frame {longestOrf.frame}, {longestOrf.length} <span className="normal-case">aa</span>
                   </p>
                   <p className="font-mono text-xs text-emerald-900 break-all leading-relaxed">{longestOrf.peptide}</p>
                   <p className="text-[11px] text-emerald-600 mt-2">

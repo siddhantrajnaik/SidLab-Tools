@@ -46,8 +46,8 @@ const OligoResuspension: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Oligo Resuspension"
-        description="Extinction coefficient, OD / nmol / µg conversion, and how much buffer to add."
+        title="Oligo resuspension"
+        description="Extinction coefficient, OD / nmol / µg conversion, and buffer volume."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -79,7 +79,7 @@ const OligoResuspension: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          <Card title="Resuspend" className="bg-slate-50/50 border-dashed border-2 border-slate-200">
+          <Card title="Resuspend" className="bg-slate-50">
             {clean ? (
               <div className="space-y-5">
                 <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
@@ -99,9 +99,9 @@ const OligoResuspension: React.FC = () => {
                 </div>
                 <div className="flex items-start text-xs text-slate-500 leading-relaxed">
                   <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
-                  Nearest-neighbour method (Cantor, Warshaw &amp; Shapiro 1970), values from TriLink's table. It
-                  reproduces TriLink's and ATDBio's published examples exactly, but can be up to 10% from a
-                  measured value — use the measured-A260 panel below if you need better.
+                  Nearest-neighbour method (Cantor, Warshaw &amp; Shapiro 1970), TriLink's values. Reproduces
+                  TriLink's and ATDBio's published examples exactly, but can be up to 10% off a measured value;
+                  for better, use the measured-A260 panel below.
                 </div>
               </div>
             ) : (

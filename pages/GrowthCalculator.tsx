@@ -46,8 +46,8 @@ const GrowthCalculator: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Bacterial Growth"
-        description="Doubling time from two OD readings, when you will reach a target OD, and how to back-dilute."
+        title="Bacterial growth"
+        description="Doubling time from OD readings, time to target OD, back-dilution."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -128,8 +128,8 @@ const GrowthCalculator: React.FC = () => {
               </div>
             )}
             <p className="text-xs text-slate-500">
-              Assumes it grows from the moment it is diluted. Cells taken from a stationary overnight usually lag
-              first, so start early or check the OD on the way.
+              Assumes growth starts at dilution, with no lag. Stationary overnights usually lag, so start early or
+              check the OD on the way.
             </p>
           </div>
         </Card>
@@ -147,10 +147,10 @@ const GrowthCalculator: React.FC = () => {
             <div className="flex items-start text-xs text-slate-500 leading-relaxed">
               <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
               <p>
-                The default, OD 1.0 ≈ 8 × 10⁸ cells/mL, is Agilent's figure for E. coli. It is an empirical correlation
-                that changes with strain, growth phase, medium and instrument — calibrate against plate counts if the
-                number matters. OD stops being proportional to cell density as cultures get dense, so read a dilution
-                that falls in your spectrophotometer's linear range and enter that dilution here.
+                Default OD 1.0 ≈ 8 × 10⁸ cells/mL is Agilent's figure for E. coli: an empirical correlation that varies
+                with strain, growth phase, medium and instrument. Calibrate against plate counts if it matters. OD is
+                not proportional to density in dense cultures, so read a dilution within your spectrophotometer's
+                linear range and enter that dilution here.
               </p>
             </div>
           </div>

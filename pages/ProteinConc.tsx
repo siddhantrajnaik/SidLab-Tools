@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dna, Printer, RefreshCw, AlertTriangle, Info } from 'lucide-react';
+import { Printer, RefreshCw, AlertTriangle, Info } from 'lucide-react';
 import { PageHeader, Card, Input, Button, Select } from '../components/UI';
 import { safeNum, formatScientific } from '../utils';
 import { beerLambert } from '../lib/labmath';
@@ -47,7 +47,7 @@ const ProteinConc: React.FC = () => {
     const MW = values.mw === '' ? null : safeNum(values.mw);
 
     if (A <= 0 || E <= 0 || L <= 0) {
-      setError('Absorbance, Extinction Coefficient, and Path Length must be greater than 0.');
+      setError('Absorbance, extinction coefficient and path length must be greater than 0.');
       return;
     }
 
@@ -93,7 +93,7 @@ const ProteinConc: React.FC = () => {
     <div className="space-y-6">
       <PageHeader 
         title="Protein Concentration" 
-        description="Calculate protein concentration from A280 absorbance using the Beer-Lambert Law."
+        description="Protein concentration from A280 by the Beer-Lambert law."
         action={
            <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>
         }
@@ -113,7 +113,7 @@ const ProteinConc: React.FC = () => {
                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                    <div className="flex items-center space-x-2 mb-3">
                        <span className="bg-indigo-100 text-indigo-700 font-bold text-xs px-2 py-1 rounded-md">1</span>
-                       <h4 className="font-semibold text-slate-900 text-sm uppercase tracking-wide">Absorbance</h4>
+                       <h4 className="font-semibold text-slate-900 text-sm">Absorbance</h4>
                    </div>
                    <Input 
                         label="Absorbance (A280)" 
@@ -128,7 +128,7 @@ const ProteinConc: React.FC = () => {
                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                    <div className="flex items-center space-x-2 mb-3">
                        <span className="bg-indigo-100 text-indigo-700 font-bold text-xs px-2 py-1 rounded-md">2</span>
-                       <h4 className="font-semibold text-slate-900 text-sm uppercase tracking-wide">Extinction Coefficient (ε)</h4>
+                       <h4 className="font-semibold text-slate-900 text-sm">Extinction coefficient (ε)</h4>
                    </div>
                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                        <div className="sm:col-span-2">
@@ -163,7 +163,7 @@ const ProteinConc: React.FC = () => {
                      <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                          <div className="flex items-center space-x-2 mb-3">
                             <span className="bg-indigo-100 text-indigo-700 font-bold text-xs px-2 py-1 rounded-md">3</span>
-                            <h4 className="font-semibold text-slate-900 text-sm uppercase tracking-wide">Path Length</h4>
+                            <h4 className="font-semibold text-slate-900 text-sm">Path length</h4>
                          </div>
                          <Input 
                              label="Length (cm)" 
@@ -176,7 +176,7 @@ const ProteinConc: React.FC = () => {
                      <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
                          <div className="flex items-center space-x-2 mb-3">
                             <span className="bg-indigo-100 text-indigo-700 font-bold text-xs px-2 py-1 rounded-md">4</span>
-                            <h4 className="font-semibold text-slate-900 text-sm uppercase tracking-wide">Mol. Weight</h4>
+                            <h4 className="font-semibold text-slate-900 text-sm">Molecular weight</h4>
                          </div>
                          <Input 
                              label="MW (Da or g/mol)" 
@@ -195,8 +195,8 @@ const ProteinConc: React.FC = () => {
                     </div>
                 )}
 
-                <Button onClick={calculate} size="lg" className="w-full shadow-xl shadow-slate-900/10" variant="primary">
-                    Calculate Concentration
+                <Button onClick={calculate} size="lg" className="w-full" variant="primary">
+                    Calculate
                 </Button>
             </div>
           </Card>
@@ -206,11 +206,11 @@ const ProteinConc: React.FC = () => {
         <div className="lg:col-span-5 space-y-6">
             <Card title="Results" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
                 {result ? (
-                    <div className="space-y-8 animate-fadeIn">
+                    <div className="space-y-8">
                         
                         {/* Primary Result */}
                         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
-                            <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Calculated Concentration</h4>
+                            <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Concentration</h4>
                             
                             {result.mass !== null && (
                                 <div className="flex justify-between items-end border-b border-slate-100 pb-3 last:border-0 last:pb-0">
@@ -235,7 +235,7 @@ const ProteinConc: React.FC = () => {
                             {/* Missing conversion warning */}
                             {(result.molar === null || result.mass === null) && (
                                 <div className="text-xs text-amber-600 bg-amber-50 p-2 rounded-lg mt-2">
-                                    Enter Molecular Weight to see both mg/mL and µM conversions.
+                                    Enter the molecular weight to see both mg/mL and µM.
                                 </div>
                             )}
                         </div>
@@ -243,7 +243,7 @@ const ProteinConc: React.FC = () => {
                         {/* Formula Used */}
                         <div className="text-sm text-slate-500 font-mono bg-white p-4 rounded-xl border border-slate-100">
                              <div className="flex justify-between mb-2 pb-2 border-b border-slate-100">
-                                <span className="font-sans font-semibold text-slate-900">Beer-Lambert Law</span>
+                                <span className="font-sans font-semibold text-slate-900">Beer-Lambert law</span>
                                 <span className="font-bold">A = εcl</span>
                              </div>
                              <div className="space-y-2 text-xs">
@@ -258,11 +258,7 @@ const ProteinConc: React.FC = () => {
 
                     </div>
                 ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                        <Dna size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                        <p className="font-medium text-slate-500">Ready to calculate</p>
-                        <p className="text-sm mt-2 max-w-[200px]">Enter absorbance and coefficients to determine protein concentration.</p>
-                    </div>
+                    <p className="text-sm text-slate-500 text-center py-12">Enter A280 and ε, then calculate.</p>
                 )}
             </Card>
         </div>

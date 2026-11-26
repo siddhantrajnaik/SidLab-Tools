@@ -73,8 +73,8 @@ const SeedingCalculator: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Cell Seeding"
-        description="Seeding volumes for any vessel, scale-up between vessels, and split ratios."
+        title="Cell seeding"
+        description="Seeding volumes, scale-up between vessels, and split ratios."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -109,7 +109,7 @@ const SeedingCalculator: React.FC = () => {
         </div>
 
         <div className="lg:col-span-6">
-          <Card title="Pipetting" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+          <Card title="Pipetting" className="bg-slate-50 h-full">
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -174,7 +174,7 @@ const SeedingCalculator: React.FC = () => {
               </p>
               <p className="text-xs font-mono text-rose-700 mt-1">× {to.areaCm2} / {from.areaCm2} = × {(to.areaCm2 / from.areaCm2).toFixed(3)}</p>
             </div>
-            <p className="text-xs text-slate-500">Anything proportional to growth area scales the same way: cell number, medium, trypsin, transfection reagent.</p>
+            <p className="text-xs text-slate-500">Applies to anything proportional to growth area: cells, medium, trypsin, transfection reagent.</p>
           </div>
         </Card>
 
@@ -193,17 +193,17 @@ const SeedingCalculator: React.FC = () => {
             </div>
             <div className="flex items-start text-xs text-slate-500">
               <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
-              Assumes exponential growth from the moment of plating. Freshly split cells usually lag before
-              they divide, so this is the soonest they could be back — not a promise.
+              Assumes exponential growth from plating, with no lag. Freshly split cells usually lag, so this is
+              the earliest they could recover.
             </div>
           </div>
         </Card>
       </div>
 
       <p className="text-[11px] text-slate-400 px-1 leading-relaxed">
-        Vessel areas, media volumes and HeLa seeding numbers from Thermo Fisher's Gibco "Useful numbers for cell
-        culture". Corning's equivalent vessels differ slightly (its 100 mm dish is 55 cm² against Thermo's 56.7) —
-        edit the area if you use another brand.
+        Vessel areas, media volumes and HeLa seeding numbers: Thermo Fisher Gibco, "Useful numbers for cell
+        culture". Corning vessels differ slightly (100 mm dish: 55 cm² vs Thermo's 56.7); edit the area for
+        other brands.
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, Printer, Link2, Info } from 'lucide-react';
+import { RefreshCw, Printer, Info } from 'lucide-react';
 import { PageHeader, Card, Input, Button } from '../components/UI';
 import { safeNum, formatScientific } from '../utils';
 import { pmolDsDNA, AVG_MW } from '../lib/sequence';
@@ -27,7 +27,7 @@ const Ligation: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Ligation Calculator"
+        title="Ligation calculator"
         description="How much insert to add for a given insert:vector molar ratio."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
@@ -40,9 +40,9 @@ const Ligation: React.FC = () => {
             </Button>
           }>
             <div className="space-y-6">
-              <div className="p-5 bg-blue-50/60 rounded-2xl border border-blue-100">
-                <h4 className="font-bold text-blue-800 mb-4 flex items-center">
-                  <span className="w-6 h-6 rounded-full bg-blue-200 text-blue-800 flex items-center justify-center text-xs mr-2">1</span>
+              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                <h4 className="font-bold text-slate-800 mb-4 flex items-center">
+                  <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs mr-2">1</span>
                   Vector
                 </h4>
                 <div className="grid grid-cols-2 gap-4">
@@ -51,9 +51,9 @@ const Ligation: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-5 bg-emerald-50/60 rounded-2xl border border-emerald-100">
-                <h4 className="font-bold text-emerald-800 mb-4 flex items-center">
-                  <span className="w-6 h-6 rounded-full bg-emerald-200 text-emerald-800 flex items-center justify-center text-xs mr-2">2</span>
+              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                <h4 className="font-bold text-slate-800 mb-4 flex items-center">
+                  <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs mr-2">2</span>
                   Insert
                 </h4>
                 <Input label="Length" value={insertBp} onChange={e => setInsertBp(num(e.target.value))} unit="bp" />
@@ -93,7 +93,7 @@ const Ligation: React.FC = () => {
         <div className="lg:col-span-6 space-y-6">
           <Card title="Set-up" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
             {valid ? (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
                   <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Add this much insert</p>
                   <div className="flex items-baseline">
@@ -108,12 +108,12 @@ const Ligation: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-white p-4 rounded-2xl border border-slate-100">
-                    <p className="text-xs font-bold text-blue-500 uppercase tracking-wide mb-1">Vector</p>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Vector</p>
                     <p className="text-2xl font-bold text-slate-900">{formatScientific(vectorPmol)}</p>
                     <p className="text-xs text-slate-400">pmol</p>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-slate-100">
-                    <p className="text-xs font-bold text-emerald-500 uppercase tracking-wide mb-1">Insert</p>
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Insert</p>
                     <p className="text-2xl font-bold text-slate-900">{formatScientific(insertPmol)}</p>
                     <p className="text-xs text-slate-400">pmol</p>
                   </div>
@@ -154,11 +154,7 @@ const Ligation: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                <Link2 size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                <p className="font-medium text-slate-500">Fill in the reaction</p>
-                <p className="text-sm mt-2 max-w-[200px]">All four values must be greater than zero.</p>
-              </div>
+              <p className="text-sm text-slate-500 text-center py-12">Enter all four values; each must be greater than zero.</p>
             )}
           </Card>
         </div>

@@ -71,7 +71,8 @@ const useCountdown = (initialDurationMs: number) => {
   const [timeLeft, setTimeLeft] = useState(initialDurationMs);
   const [isRunning, setIsRunning] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
-  
+  const [isPaused, setIsPaused] = useState(false);
+
   const endTimeRef = useRef<number>(0);
   const rafRef = useRef<number>(0);
 
@@ -93,6 +94,7 @@ const useCountdown = (initialDurationMs: number) => {
     if (!isRunning) {
        endTimeRef.current = Date.now() + timeLeft;
        setIsRunning(true);
+       setIsPaused(false);
        setIsComplete(false);
        rafRef.current = requestAnimationFrame(update);
     }
@@ -101,12 +103,14 @@ const useCountdown = (initialDurationMs: number) => {
   const pause = () => {
     if (isRunning) {
         setIsRunning(false);
+        setIsPaused(true);
         cancelAnimationFrame(rafRef.current);
     }
   };
 
   const reset = (newDuration?: number) => {
     setIsRunning(false);
+    setIsPaused(false);
     setIsComplete(false);
     cancelAnimationFrame(rafRef.current);
     setTimeLeft(newDuration ?? initialDurationMs);
@@ -121,7 +125,7 @@ const useCountdown = (initialDurationMs: number) => {
       return () => cancelAnimationFrame(rafRef.current);
   }, []);
 
-  return { timeLeft, isRunning, isComplete, start, pause, reset, setDuration };
+  return { timeLeft, isRunning, isPaused, isComplete, start, pause, reset, setDuration };
 };
 
 /**
@@ -131,7 +135,13 @@ const useIntervalTimer = (workMs: number, restMs: number, totalCycles: number) =
     const [phase, setPhase] = useState<'IDLE' | 'WORK' | 'REST' | 'FINISHED'>('IDLE');
     const [currentCycle, setCurrentCycle] = useState(1);
     const [timeLeft, setTimeLeft] = useState(workMs);
-    
+    const [paused, setPaused] = useState(false);
+
+    // While idle, show the work duration as it is set, not as it was at the last reset.
+    useEffect(() => {
+        if (phase === 'IDLE') setTimeLeft(workMs);
+    }, [workMs, phase]);
+
     const endTimeRef = useRef<number>(0);
     const rafRef = useRef<number>(0);
     // Explicitly typing the ref to allow phase transitions
@@ -188,23 +198,26 @@ const useIntervalTimer = (workMs: number, restMs: number, totalCycles: number) =
             stateRef.current.phase = 'WORK';
             stateRef.current.cycle = 1;
             endTimeRef.current = Date.now() + workMs;
+            setPaused(false);
             rafRef.current = requestAnimationFrame(update);
-        } else {
-            // Resume
+        } else if (paused) {
+            // Resume from where it stopped.
             endTimeRef.current = Date.now() + timeLeft;
+            setPaused(false);
             rafRef.current = requestAnimationFrame(update);
         }
     };
 
     const pause = () => {
-        if (phase === 'WORK' || phase === 'REST') {
+        if ((phase === 'WORK' || phase === 'REST') && !paused) {
             cancelAnimationFrame(rafRef.current);
-            // TimeLeft is already set
+            setPaused(true);
         }
     };
 
     const reset = () => {
         cancelAnimationFrame(rafRef.current);
+        setPaused(false);
         setPhase('IDLE');
         setCurrentCycle(1);
         setTimeLeft(workMs);
@@ -214,7 +227,7 @@ const useIntervalTimer = (workMs: number, restMs: number, totalCycles: number) =
         return () => cancelAnimationFrame(rafRef.current);
     }, []);
 
-    return { phase, currentCycle, timeLeft, start, pause, reset };
+    return { phase, currentCycle, timeLeft, paused, start, pause, reset };
 };
 
 // ==========================================
@@ -357,7 +370,7 @@ const CountdownView: React.FC = () => {
     // Default 5 minutes
     const [inputMin, setInputMin] = useState(5);
     const [inputSec, setInputSec] = useState(0);
-    const { timeLeft, isRunning, isComplete, start, pause, reset, setDuration } = useCountdown(300000);
+    const { timeLeft, isRunning, isPaused, isComplete, start, pause, reset, setDuration } = useCountdown(300000);
     const time = formatTime(timeLeft);
 
     const handleSet = () => {
@@ -382,7 +395,7 @@ const CountdownView: React.FC = () => {
             <div className="flex justify-center space-x-4 mb-10">
                 {!isRunning ? (
                     <Button onClick={start} disabled={timeLeft <= 0} size="lg" className="w-32 bg-cyan-500 hover:bg-cyan-600 text-white" icon={<Play size={20} fill="currentColor"/>}>
-                        {timeLeft < 100 && !isComplete ? 'Resume' : 'Start'}
+                        {isPaused ? 'Resume' : 'Start'}
                     </Button>
                 ) : (
                     <Button onClick={pause} size="lg" className="w-32 bg-slate-900 text-white" icon={<Pause size={20} fill="currentColor"/>}>
@@ -432,10 +445,10 @@ const IntervalView: React.FC = () => {
     const [restSec, setRestSec] = useState(10);
     const [cycles, setCycles] = useState(5);
 
-    const { phase, currentCycle, timeLeft, start, pause, reset } = useIntervalTimer(workSec * 1000, restSec * 1000, cycles);
+    const { phase, currentCycle, timeLeft, paused, start, pause, reset } = useIntervalTimer(workSec * 1000, restSec * 1000, cycles);
     
     const time = formatTime(timeLeft);
-    const isRunning = phase === 'WORK' || phase === 'REST';
+    const isRunning = (phase === 'WORK' || phase === 'REST') && !paused;
 
     return (
         <Card className="py-8 px-6">

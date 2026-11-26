@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, Download, Printer, Droplets, ArrowRight, Beaker, AlertTriangle } from 'lucide-react';
+import { RefreshCw, Download, Printer, Droplets, ArrowRight, AlertTriangle } from 'lucide-react';
 import { PageHeader, Card, Input, Button } from '../components/UI';
 import { usePersistedState, safeNum, downloadCSV, formatScientific, UNITS } from '../utils';
 
@@ -37,12 +37,11 @@ const Dilution: React.FC = () => {
     // Check filled fields
     const filledCount = [c1, v1, c2, v2].filter(v => v !== '').length;
     if (filledCount !== 3) {
-      setError('Please fill exactly 3 fields to calculate the 4th.');
+      setError('Fill exactly three of the four fields.');
       return;
     }
 
-    // Convert knowns to Base Units (M, L)
-    // Note: We only convert valid numbers.
+    // Convert knowns to base units (M, L)
     const c1Base = c1 !== '' ? safeNum(c1) * UNITS.concentration[c1Unit] : null;
     const v1Base = v1 !== '' ? safeNum(v1) * UNITS.volume[v1Unit] : null;
     const c2Base = c2 !== '' ? safeNum(c2) * UNITS.concentration[c2Unit] : null;
@@ -131,7 +130,7 @@ const Dilution: React.FC = () => {
     <div className="space-y-6">
       <PageHeader 
         title="Dilution Calculator" 
-        description="Precision C1V1 calculator with automatic unit conversion."
+        description="Solves C₁V₁ = C₂V₂ for whichever value is missing."
         action={
           <div className="flex space-x-2">
             <Button variant="outline" onClick={handleExport} icon={<Download size={16} />}>Export</Button>
@@ -142,17 +141,17 @@ const Dilution: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-6">
-          <Card title="Configuration" action={
+          <Card title="Inputs" action={
              <Button variant="ghost" size="sm" onClick={handleReset} className="text-slate-500">
                <RefreshCw size={16} className="mr-2"/> Reset
              </Button>
           }>
             <div className="space-y-8">
                 {/* Stock Solution */}
-                <div className="p-6 bg-blue-50/50 rounded-2xl border border-blue-100">
-                    <div className="flex items-center mb-4 text-blue-800">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3 font-bold text-sm">1</div>
-                        <h3 className="font-bold text-lg">Stock Solution</h3>
+                <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                    <div className="flex items-center mb-4 text-slate-800">
+                        <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center mr-3 font-bold text-sm">1</div>
+                        <h3 className="font-bold text-lg">Stock solution</h3>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input 
@@ -173,7 +172,7 @@ const Dilution: React.FC = () => {
                             name="v1" 
                             value={values.v1} 
                             onChange={handleChange}
-                            placeholder={values.lastSolvedFor === 'v1' ? 'Calculated' : 'Required Vol'}
+                            placeholder={values.lastSolvedFor === 'v1' ? 'Calculated' : 'Stock volume'}
                             className={values.lastSolvedFor === 'v1' ? "ring-2 ring-emerald-500/20 rounded-2xl bg-emerald-50/30" : ""}
                             rightElement={
                                 <select name="v1Unit" value={values.v1Unit} onChange={handleChange} className={selectClass}>
@@ -185,16 +184,16 @@ const Dilution: React.FC = () => {
                 </div>
 
                 <div className="flex justify-center -my-4 relative z-10">
-                     <div className="bg-white p-2 rounded-full shadow-sm border border-slate-100 text-slate-400">
+                     <div className="bg-white p-2 rounded-full border border-slate-200 text-slate-400">
                         <ArrowRight size={20} className="transform rotate-90 sm:rotate-0" />
                      </div>
                 </div>
 
                 {/* Target Solution */}
-                <div className="p-6 bg-emerald-50/50 rounded-2xl border border-emerald-100">
-                    <div className="flex items-center mb-4 text-emerald-800">
-                         <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center mr-3 font-bold text-sm">2</div>
-                        <h3 className="font-bold text-lg">Target Solution</h3>
+                <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                    <div className="flex items-center mb-4 text-slate-800">
+                        <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center mr-3 font-bold text-sm">2</div>
+                        <h3 className="font-bold text-lg">Target solution</h3>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input 
@@ -202,7 +201,7 @@ const Dilution: React.FC = () => {
                             name="c2" 
                             value={values.c2} 
                             onChange={handleChange}
-                            placeholder={values.lastSolvedFor === 'c2' ? 'Calculated' : 'Desired Conc'}
+                            placeholder={values.lastSolvedFor === 'c2' ? 'Calculated' : 'Final concentration'}
                             className={values.lastSolvedFor === 'c2' ? "ring-2 ring-emerald-500/20 rounded-2xl bg-emerald-50/30" : ""}
                             rightElement={
                                 <select name="c2Unit" value={values.c2Unit} onChange={handleChange} className={selectClass}>
@@ -215,7 +214,7 @@ const Dilution: React.FC = () => {
                             name="v2" 
                             value={values.v2} 
                             onChange={handleChange}
-                            placeholder={values.lastSolvedFor === 'v2' ? 'Calculated' : 'Total Vol'}
+                            placeholder={values.lastSolvedFor === 'v2' ? 'Calculated' : 'Final volume'}
                             className={values.lastSolvedFor === 'v2' ? "ring-2 ring-emerald-500/20 rounded-2xl bg-emerald-50/30" : ""}
                             rightElement={
                                 <select name="v2Unit" value={values.v2Unit} onChange={handleChange} className={selectClass}>
@@ -233,7 +232,7 @@ const Dilution: React.FC = () => {
                     </div>
                 )}
 
-                <Button onClick={calculate} size="lg" className="w-full shadow-xl shadow-slate-900/10">
+                <Button onClick={calculate} size="lg" className="w-full">
                     Calculate
                 </Button>
             </div>
@@ -242,11 +241,11 @@ const Dilution: React.FC = () => {
 
         {/* Results Panel */}
         <div className="lg:col-span-5 space-y-6">
-            <Card title="Preparation Guide" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+            <Card title="Preparation" className="h-full">
                 {values.lastSolvedFor ? (
-                    <div className="space-y-6 animate-fadeIn">
-                        <div className="flex items-start space-x-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                            <div className="bg-blue-100 p-3 rounded-xl text-blue-600">
+                    <div className="space-y-6">
+                        <div className="flex items-start space-x-4 bg-white p-6 rounded-2xl border border-slate-200">
+                            <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600">
                                 <Droplets size={24} />
                             </div>
                             <div>
@@ -259,9 +258,9 @@ const Dilution: React.FC = () => {
                                         </>
                                     )}
                                     {values.lastSolvedFor === 'c2' && (
-                                        <p>Mixing <span className="font-bold text-slate-900">{values.v1} {values.v1Unit}</span> of stock with solvent to reaching <span className="font-bold text-slate-900">{values.v2} {values.v2Unit}</span> creates a <span className="font-bold text-slate-900">{formatScientific(safeNum(values.c2))} {values.c2Unit}</span> solution.</p>
+                                        <p>Mixing <span className="font-bold text-slate-900">{values.v1} {values.v1Unit}</span> of stock with solvent to reach <span className="font-bold text-slate-900">{values.v2} {values.v2Unit}</span> creates a <span className="font-bold text-slate-900">{formatScientific(safeNum(values.c2))} {values.c2Unit}</span> solution.</p>
                                     )}
-                                    {/* Handle other cases if needed, but V1 is most common */}
+                                    {/* Solved for C1 or V2: show the value only */}
                                     {values.lastSolvedFor !== 'v1' && values.lastSolvedFor !== 'c2' && (
                                        <p>Result: <span className="font-bold text-slate-900">{formatScientific(safeNum(values[values.lastSolvedFor]))} {values[`${values.lastSolvedFor}Unit` as keyof DilutionStateV2]}</span></p>
                                     )}
@@ -269,7 +268,7 @@ const Dilution: React.FC = () => {
                             </div>
                         </div>
 
-                        <div className="text-sm text-slate-500 font-mono bg-white p-4 rounded-xl border border-slate-100">
+                        <div className="text-sm text-slate-500 font-mono bg-white p-4 rounded-xl border border-slate-200">
                              <div className="flex justify-between mb-2 pb-2 border-b border-slate-100">
                                 <span>Equation</span>
                                 <span className="font-bold">C₁V₁ = C₂V₂</span>
@@ -283,11 +282,7 @@ const Dilution: React.FC = () => {
                         </div>
                     </div>
                 ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                        <Beaker size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                        <p className="font-medium text-slate-500">Ready to calculate</p>
-                        <p className="text-sm mt-2 max-w-[200px]">Fill any 3 fields. We handle the units automatically.</p>
-                    </div>
+                    <p className="text-sm text-slate-500 py-12 text-center">Enter any three of C₁, V₁, C₂ and V₂, then calculate.</p>
                 )}
             </Card>
         </div>

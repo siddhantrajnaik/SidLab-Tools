@@ -41,15 +41,15 @@ const EnzymeKinetics: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Enzyme Kinetics"
-        description="Km and Vmax by nonlinear fit to the Michaelis-Menten equation, with confidence intervals."
+        title="Enzyme kinetics"
+        description="Km and Vmax from a nonlinear Michaelis–Menten fit, with confidence intervals."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4">
           <Card title="Data">
-            <p className="text-sm text-slate-500 mb-4">Paste substrate concentrations and initial rates, one per row, in matching order. Any consistent units.</p>
+            <p className="text-sm text-slate-500 mb-4">Substrate concentrations and initial rates, one per row, in matching order. Any consistent units.</p>
             <div className="grid grid-cols-2 gap-4">
               <label className="block">
                 <span className="text-sm font-semibold text-slate-900 ml-1">[S]</span>
@@ -67,17 +67,17 @@ const EnzymeKinetics: React.FC = () => {
         </div>
 
         <div className="lg:col-span-8">
-          <Card title="Fit" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+          <Card title="Fit" className="bg-slate-50 h-full">
             {fit ? (
               <div className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Km</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"><span className="normal-case">Km</span></p>
                     <p className="text-3xl font-bold text-violet-600">{fmt(fit.km)}</p>
                     <p className="text-xs text-slate-500 mt-1">± {fmt(fit.kmSE)} SE · 95% CI {fmt(fit.kmCI[0])} – {fmt(fit.kmCI[1])}</p>
                   </div>
                   <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Vmax</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"><span className="normal-case">Vmax</span></p>
                     <p className="text-3xl font-bold text-violet-600">{fmt(fit.vmax)}</p>
                     <p className="text-xs text-slate-500 mt-1">± {fmt(fit.vmaxSE)} SE · 95% CI {fmt(fit.vmaxCI[0])} – {fmt(fit.vmaxCI[1])}</p>
                   </div>
@@ -90,9 +90,9 @@ const EnzymeKinetics: React.FC = () => {
                   <div className="flex items-start text-xs text-slate-500 leading-relaxed">
                     <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
                     <p>
-                      For comparison, a Lineweaver-Burk line through the same points gives Km {fmt(lb.km)} and Vmax {fmt(lb.vmax)}.
-                      Taking reciprocals magnifies the error in the slowest rates, so the double-reciprocal fit is biased; the
-                      values above come from fitting the curve directly, and match SciPy's curve_fit.
+                      Lineweaver–Burk on the same points gives Km {fmt(lb.km)} and Vmax {fmt(lb.vmax)}. Reciprocals
+                      magnify the error in the slowest rates, which biases that fit; the values above come from fitting
+                      the curve directly and match SciPy's curve_fit.
                     </p>
                   </div>
                 )}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, Printer, Info, AlertTriangle, Repeat } from 'lucide-react';
+import { RefreshCw, Printer, AlertTriangle } from 'lucide-react';
 import { PageHeader, Card, Input, Button } from '../components/UI';
 import { safeNum, formatScientific } from '../utils';
 import { rcfFromRpm, rpmFromRcf, kFactor, kAtSpeed, transferRunTime, pelletingHours } from '../lib/labmath';
@@ -53,15 +53,15 @@ const KFactorCard: React.FC = () => {
             <p className="text-3xl font-bold text-amber-700">{t2 > 0 ? `${t2.toFixed(1)} min` : '—'}</p>
             <p className="text-xs font-mono text-amber-800 mt-2">t₂ = {Number(t1) || 0} × {kNew.toFixed(1)} / {kProtocol.toFixed(1)}</p>
           </div>
-          <div className="text-xs font-mono text-slate-500 bg-white p-4 rounded-xl border border-slate-100 space-y-1">
+          <div className="text-xs font-mono text-slate-500 p-4 rounded-xl border border-slate-200 space-y-1">
             <p>protocol k at {(Number(run1) || 0).toLocaleString()} rpm = {Number(k1) || 0} × ({(Number(max1) || 0).toLocaleString()}/{(Number(run1) || 0).toLocaleString()})² = {kProtocol.toFixed(1)}</p>
             <p>your k = 2.533×10¹¹ · ln(r max / r min) / rpm² = {kNew.toFixed(1)}</p>
             {Number(sval) > 0 && <p>pellets a {sval} S particle in ≈ {(pelletingHours(kNew, Number(sval)) * 60).toFixed(0)} min (t = k / S)</p>}
           </div>
           <p className="text-xs text-slate-500 leading-relaxed">
-            A rotor's published k is for its maximum speed; at a lower speed it rises with the square of the ratio. Acceleration
-            and braking are not included. The protocol defaults are Thermo Fisher's worked example: 70 min in a Beckman Type 70 Ti
-            (k 44 at 70,000 rpm) run at 36,914 rpm for 100,000 × g. Read your own rotor's r min and r max from its manual.
+            Published k is at maximum speed and scales with (max/run)². Excludes acceleration and braking.
+            Defaults are Thermo Fisher's worked example: 70 min in a Beckman Type 70 Ti (k 44 at 70,000 rpm)
+            run at 36,914 rpm for 100,000 × g. Your rotor's r min and r max are in its manual.
           </p>
         </div>
       </div>
@@ -98,14 +98,14 @@ const Centrifuge: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Centrifuge Converter"
-        description="Convert between RPM and relative centrifugal force, and move a protocol between rotors."
+        title="Centrifuge converter"
+        description="Convert RPM and RCF, and move a protocol between rotors."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-6 space-y-6">
-          <Card title="Rotor & Speed" action={
+          <Card title="Rotor and speed" action={
             <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500">
               <RefreshCw size={16} className="mr-2" /> Reset
             </Button>
@@ -124,7 +124,7 @@ const Centrifuge: React.FC = () => {
               </div>
 
               <Input
-                label="Rotor Radius"
+                label="Rotor radius"
                 value={radius}
                 onChange={e => setRadius(num(e.target.value))}
                 placeholder="e.g. 8.5"
@@ -141,9 +141,9 @@ const Centrifuge: React.FC = () => {
               />
 
               {solveFor === 'rcf' ? (
-                <Input label="Speed (RPM)" value={rpm} onChange={e => setRpm(num(e.target.value))} placeholder="e.g. 13000" unit="rpm" />
+                <Input label="Speed" value={rpm} onChange={e => setRpm(num(e.target.value))} placeholder="e.g. 13000" unit="rpm" />
               ) : (
-                <Input label="Required Force (RCF)" value={rcf} onChange={e => setRcf(num(e.target.value))} placeholder="e.g. 16000" unit="× g" />
+                <Input label="Required force (RCF)" value={rcf} onChange={e => setRcf(num(e.target.value))} placeholder="e.g. 16000" unit="× g" />
               )}
 
               {!valid && (
@@ -152,26 +152,22 @@ const Centrifuge: React.FC = () => {
                 </div>
               )}
 
-              <div className="bg-amber-50 p-4 rounded-2xl border border-amber-100 text-xs text-amber-800 leading-relaxed">
-                <div className="flex items-center mb-1 font-bold uppercase tracking-wide">
-                  <Info size={14} className="mr-2" /> Which radius?
-                </div>
-                Use the radius your protocol refers to, measured from the axis to the point of
-                interest — usually r<sub>max</sub>, the bottom of the tube. Radius differs between
-                rotors, so the same RPM is not the same force on a different machine. Your rotor's
-                r<sub>max</sub> is in its manual.
-              </div>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Use the radius your protocol refers to, axis to point of interest — usually
+                r<sub>max</sub>, the tube bottom (see the rotor manual). The same RPM is a different
+                force on a rotor of different radius.
+              </p>
             </div>
           </Card>
         </div>
 
         <div className="lg:col-span-6 space-y-6">
-          <Card title="Result" className="bg-slate-50/50 border-dashed border-2 border-slate-200">
+          <Card title="Result">
             {valid ? (
-              <div className="space-y-6 animate-fadeIn">
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+              <div className="space-y-6">
+                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
                   <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">
-                    {solveFor === 'rcf' ? 'Relative Centrifugal Force' : 'Rotor Speed'}
+                    {solveFor === 'rcf' ? 'Relative centrifugal force' : 'Rotor speed'}
                   </p>
                   <div className="flex items-baseline">
                     <span className="text-4xl font-bold text-slate-900 mr-2">
@@ -190,10 +186,8 @@ const Centrifuge: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-slate-100">
-                  <h4 className="font-bold text-slate-900 mb-3 flex items-center text-sm">
-                    <Repeat size={16} className="mr-2 text-amber-500" /> Same force, different rotor
-                  </h4>
+                <div className="p-5 rounded-2xl border border-slate-200">
+                  <h4 className="font-bold text-slate-900 mb-3 text-sm">Same force, different rotor</h4>
                   <Input
                     label="Other rotor radius"
                     value={radius2}
@@ -202,14 +196,13 @@ const Centrifuge: React.FC = () => {
                   />
                   {radius2Cm > 0 && (
                     <p className="text-sm text-slate-600 mt-3">
-                      To get the same <span className="font-bold">{Math.round(resultRcf).toLocaleString()} × g</span> on a
-                      rotor of radius {radius2Cm} cm, spin at{' '}
-                      <span className="font-bold text-amber-600">{Math.round(equivalentRpm).toLocaleString()} rpm</span>.
+                      <span className="font-bold">{Math.round(resultRcf).toLocaleString()} × g</span> at {radius2Cm} cm ={' '}
+                      <span className="font-bold text-amber-600">{Math.round(equivalentRpm).toLocaleString()} rpm</span>
                     </p>
                   )}
                 </div>
 
-                <div className="text-xs text-slate-500 font-mono bg-white p-4 rounded-xl border border-slate-100 space-y-1">
+                <div className="text-xs text-slate-500 font-mono p-4 rounded-xl border border-slate-200 space-y-1">
                   <div className="flex justify-between pb-2 mb-2 border-b border-slate-100">
                     <span className="font-sans font-semibold text-slate-900">Equation</span>
                     <span className="font-bold">RCF = 1.118×10⁻⁵ · r · N²</span>
@@ -220,11 +213,7 @@ const Centrifuge: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                <Repeat size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                <p className="font-medium text-slate-500">Enter a rotor radius</p>
-                <p className="text-sm mt-2 max-w-[220px]">RPM alone is meaningless without it — the same speed is a different force on every rotor.</p>
-              </div>
+              <p className="text-sm text-slate-500 py-8 text-center">Enter a rotor radius.</p>
             )}
           </Card>
         </div>

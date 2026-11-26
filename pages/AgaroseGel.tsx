@@ -27,8 +27,8 @@ const AgaroseGel: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Agarose Gel"
-        description="Which percentage resolves your fragment, the recipe, and where the loading dyes will run."
+        title="Agarose gel"
+        description="Gel percentage for a fragment, the recipe, and loading dye positions."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -63,9 +63,9 @@ const AgaroseGel: React.FC = () => {
             <div className="flex items-start text-xs text-slate-500 leading-relaxed mt-6">
               <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
               <p>
-                The two references disagree — Green &amp; Sambrook give 0.5% a 2–50 kb range, Ausubel et al. 1–30 kb — so
-                both are shown rather than averaged. Highlighted is the gel where your fragment sits nearest the middle of
-                the range on a log scale.
+                The references disagree (Green &amp; Sambrook give 0.5% a 2–50 kb range, Ausubel et al. 1–30 kb), so
+                both are shown, not averaged. Highlighted: the gel where your fragment sits nearest the middle of the
+                range on a log scale.
               </p>
             </div>
           </Card>

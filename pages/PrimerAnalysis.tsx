@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { Dna, Printer, AlertCircle, Thermometer, Layers, FlaskConical, CheckCircle, XCircle, RefreshCw, Zap, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Dna, Printer, AlertCircle, Thermometer, FlaskConical, CheckCircle, XCircle, RefreshCw, ArrowRight, ArrowLeft } from 'lucide-react';
 import { PageHeader, Card, Button, Input } from '../components/UI';
 import { safeNum } from '../utils';
 import { cleanSequence, reverseComplement } from '../lib/sequence';
@@ -127,29 +127,6 @@ const designPrimers = (
     return pairs.sort((a, b) => a.score - b.score).slice(0, 20);
 };
 
-// --- Custom "Space" Components (Only for Design Mode) ---
-
-const GlassCard: React.FC<{ children: React.ReactNode; className?: string; title?: string }> = ({ children, className = '', title }) => (
-    <div className={`relative bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl overflow-hidden ${className}`}>
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
-        {title && <h3 className="relative text-xl font-bold text-white mb-4 tracking-tight flex items-center">{title}</h3>}
-        <div className="relative z-10">{children}</div>
-    </div>
-);
-
-const GlassInput: React.FC<React.InputHTMLAttributes<HTMLInputElement> & { label: string, right?: React.ReactNode }> = ({ label, right, className = '', ...props }) => (
-    <div className="space-y-1">
-        <label className="text-xs font-bold text-blue-200 uppercase tracking-wider ml-1">{label}</label>
-        <div className="relative group">
-            <input
-                {...props}
-                className={`w-full bg-black/20 border border-white/10 rounded-2xl py-3 pl-4 pr-10 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all ${className}`}
-            />
-            {right && <div className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50">{right}</div>}
-        </div>
-    </div>
-);
-
 // --- Main Page Component ---
 
 const PrimerAnalysis: React.FC = () => {
@@ -219,170 +196,148 @@ const PrimerAnalysis: React.FC = () => {
     const selectedPair = designResults.find(p => p.id === selectedPairId);
 
     // ===============================================
-    // MODE: DESIGN (Space Theme)
+    // MODE: DESIGN
     // ===============================================
     if (mode === 'design') {
+        const setCfg = (key: keyof typeof designConfig) => (e: React.ChangeEvent<HTMLInputElement>) =>
+            setDesignConfig(p => ({ ...p, [key]: safeNum(e.target.value) }));
+        const unit = (u: string) => <span className="text-xs font-bold text-slate-500">{u}</span>;
+
         return (
-            <div className="bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#312e81] -mx-4 sm:-mx-6 lg:-mx-8 -my-8 md:-my-12 p-4 sm:p-6 lg:p-8 text-white relative min-h-[calc(100vh-64px)] overflow-hidden">
+            <div className="space-y-8">
+                <PageHeader
+                    title="Primer designer"
+                    description="Finds primer pairs in a template, ranked by Tm match and secondary structure."
+                    action={
+                        <Button variant="outline" onClick={() => setMode('analyze')} icon={<ArrowLeft size={16} />}>
+                            Back to analysis
+                        </Button>
+                    }
+                />
 
-                {/* Background Decorators */}
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-cyan-600/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div className="lg:col-span-4 space-y-6">
+                        <Card title="Parameters">
+                            <div className="space-y-6">
+                                <div className="space-y-2">
+                                    <label htmlFor="template-seq" className="text-sm font-semibold text-slate-900 ml-1">Template sequence</label>
+                                    <textarea
+                                        id="template-seq"
+                                        value={templateInput}
+                                        onChange={(e) => setTemplateInput(e.target.value)}
+                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-900 font-mono text-xs h-32 focus:bg-white focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-colors resize-none"
+                                        placeholder="Paste DNA sequence"
+                                    />
+                                    <div className="text-right text-xs text-slate-400 font-mono">
+                                        {cleanSequence(templateInput).length} bp
+                                    </div>
+                                </div>
 
-                <div className="max-w-7xl mx-auto relative z-10">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
-                        <div>
-                            <button
-                                onClick={() => setMode('analyze')}
-                                className="flex items-center text-cyan-300 hover:text-white transition-colors mb-2 text-sm font-bold tracking-wider uppercase"
-                            >
-                                <ArrowLeft size={16} className="mr-2" /> Back to Standard Analysis
-                            </button>
-                            <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
-                                Primer Designer
-                            </h1>
-                        </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <Input label="Min product" value={designConfig.minProd} onChange={setCfg('minProd')} rightElement={unit('bp')} />
+                                    <Input label="Max product" value={designConfig.maxProd} onChange={setCfg('maxProd')} rightElement={unit('bp')} />
+                                    <Input label="Min Tm" value={designConfig.minTm} onChange={setCfg('minTm')} rightElement={unit('°C')} />
+                                    <Input label="Max Tm" value={designConfig.maxTm} onChange={setCfg('maxTm')} rightElement={unit('°C')} />
+                                </div>
+
+                                <p className="text-xs text-slate-500 ml-1">
+                                    Tm uses the primer concentration ({primerConc} nM) and buffer ({salt.monovalentMM} mM
+                                    monovalent, {salt.mgMM} mM Mg²⁺, {salt.dNTPsMM} mM dNTPs) set in analysis mode.
+                                </p>
+
+                                <Button
+                                    onClick={handleDesign}
+                                    disabled={isDesigning || templateInput.length < 20}
+                                    className="w-full"
+                                    icon={isDesigning ? <RefreshCw size={16} className="animate-spin" /> : undefined}
+                                >
+                                    {isDesigning ? 'Searching…' : 'Find primers'}
+                                </Button>
+                            </div>
+                        </Card>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fadeIn">
-                        <div className="lg:col-span-4 space-y-6">
-                            <GlassCard title="Mission Parameters">
-                                <div className="space-y-6">
-                                    <div>
-                                        <label className="text-xs font-bold text-blue-200 uppercase tracking-wider ml-1 mb-2 block">Template Sequence</label>
-                                        <textarea
-                                            value={templateInput}
-                                            onChange={(e) => setTemplateInput(e.target.value)}
-                                            className="w-full bg-black/20 border border-white/10 rounded-2xl p-4 text-white font-mono text-xs h-32 focus:outline-none focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/50 transition-all placeholder-white/20 resize-none"
-                                            placeholder="PASTE DNA HERE..."
-                                        />
-                                        <div className="text-right text-[10px] text-white/40 mt-1 font-mono">
-                                            {cleanSequence(templateInput).length} BP
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <GlassInput label="Min Prod" value={designConfig.minProd} onChange={(e) => setDesignConfig(p => ({ ...p, minProd: safeNum(e.target.value) }))} />
-                                        <GlassInput label="Max Prod" value={designConfig.maxProd} onChange={(e) => setDesignConfig(p => ({ ...p, maxProd: safeNum(e.target.value) }))} />
-                                        <GlassInput label="Min Tm" value={designConfig.minTm} onChange={(e) => setDesignConfig(p => ({ ...p, minTm: safeNum(e.target.value) }))} />
-                                        <GlassInput label="Max Tm" value={designConfig.maxTm} onChange={(e) => setDesignConfig(p => ({ ...p, maxTm: safeNum(e.target.value) }))} />
-                                    </div>
-
-                                    <button
-                                        onClick={handleDesign}
-                                        disabled={isDesigning || templateInput.length < 20}
-                                        className="w-full py-4 rounded-2xl font-bold text-white bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 shadow-lg shadow-purple-900/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all transform active:scale-95 flex items-center justify-center space-x-2"
-                                    >
-                                        {isDesigning ? <RefreshCw className="animate-spin" /> : <Zap fill="currentColor" />}
-                                        <span>{isDesigning ? 'Scanning Sector...' : 'Generate Primers'}</span>
-                                    </button>
-                                </div>
-                            </GlassCard>
-                        </div>
-
-                        <div className="lg:col-span-8">
-                            {designResults.length > 0 ? (
-                                <div className="space-y-6">
-                                    {/* Top Candidate Visualizer */}
-                                    {selectedPair && (
-                                        <div className="relative bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-8 border border-white/10 shadow-2xl overflow-hidden">
-                                            <div className="absolute top-0 right-0 p-4 opacity-10">
-                                                <Dna size={120} />
+                    <div className="lg:col-span-8">
+                        {designResults.length > 0 ? (
+                            <div className="space-y-6">
+                                {selectedPair && (
+                                    <Card>
+                                        <div className="flex justify-between items-start mb-6">
+                                            <div>
+                                                <div className="text-sm font-semibold text-slate-500 mb-1">Selected pair</div>
+                                                <div className="text-3xl font-bold text-slate-900">{selectedPair.productSize} bp <span className="text-lg text-slate-500 font-normal">amplicon</span></div>
                                             </div>
-                                            <div className="relative z-10">
-                                                <div className="flex justify-between items-start mb-6">
-                                                    <div>
-                                                        <div className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1">Best Candidate</div>
-                                                        <div className="text-3xl font-bold text-white">{selectedPair.productSize} bp <span className="text-lg text-white/50 font-normal">Amplicon</span></div>
-                                                    </div>
-                                                    <div className="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold border border-emerald-500/30">
-                                                        Score: {selectedPair.score.toFixed(1)}
-                                                    </div>
-                                                </div>
+                                            <div className="bg-slate-50 text-slate-700 px-3 py-1 rounded-full text-xs font-bold border border-slate-200">
+                                                Score: {selectedPair.score.toFixed(1)}
+                                            </div>
+                                        </div>
 
-                                                {/* Vis Bar */}
-                                                <div className="h-4 bg-white/5 rounded-full relative w-full mb-8 overflow-hidden">
-                                                    <div className="absolute left-0 h-full bg-cyan-500 w-[15%]" />
-                                                    <div className="absolute right-0 h-full bg-purple-500 w-[15%]" />
-                                                    <div className="absolute left-[15%] right-[15%] top-1/2 -translate-y-1/2 h-0.5 bg-white/20" />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                                            <div>
+                                                <div className="flex items-center space-x-2 mb-2">
+                                                    <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">F</span>
+                                                    <span className="text-slate-900 font-bold text-sm">Forward (sense)</span>
                                                 </div>
+                                                <div className="font-mono text-sm text-slate-800 break-all mb-1">{selectedPair.forward.cleanSeq}</div>
+                                                <div className="text-xs text-slate-500">Tm: {selectedPair.forward.tmNN.toFixed(1)}°C | GC: {selectedPair.forward.gc.toFixed(0)}%</div>
+                                            </div>
+                                            <div className="sm:text-right">
+                                                <div className="flex items-center space-x-2 mb-2 sm:justify-end">
+                                                    <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">R</span>
+                                                    <span className="text-slate-900 font-bold text-sm">Reverse (antisense)</span>
+                                                </div>
+                                                <div className="font-mono text-sm text-slate-800 break-all mb-1">{selectedPair.reverse.cleanSeq}</div>
+                                                <div className="text-xs text-slate-500">Tm: {selectedPair.reverse.tmNN.toFixed(1)}°C | GC: {selectedPair.reverse.gc.toFixed(0)}%</div>
+                                            </div>
+                                        </div>
+                                    </Card>
+                                )}
 
-                                                <div className="grid grid-cols-2 gap-8">
-                                                    <div>
-                                                        <div className="flex items-center space-x-2 mb-2">
-                                                            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_cyan]"></span>
-                                                            <span className="text-cyan-200 font-bold text-sm">Forward (Sense)</span>
-                                                        </div>
-                                                        <div className="font-mono text-sm text-white/90 break-all mb-1">{selectedPair.forward.cleanSeq}</div>
-                                                        <div className="text-xs text-white/50">Tm: {selectedPair.forward.tmNN.toFixed(1)}°C | GC: {selectedPair.forward.gc.toFixed(0)}%</div>
-                                                    </div>
-                                                    <div className="text-right">
-                                                        <div className="flex items-center space-x-2 mb-2 justify-end">
-                                                            <span className="text-purple-200 font-bold text-sm">Reverse (Antisense)</span>
-                                                            <span className="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_purple]"></span>
-                                                        </div>
-                                                        <div className="font-mono text-sm text-white/90 break-all mb-1">{selectedPair.reverse.cleanSeq}</div>
-                                                        <div className="text-xs text-white/50">Tm: {selectedPair.reverse.tmNN.toFixed(1)}°C | GC: {selectedPair.reverse.gc.toFixed(0)}%</div>
+                                <div className="space-y-2">
+                                    {designResults.map((pair, idx) => (
+                                        <div
+                                            key={pair.id}
+                                            onClick={() => setSelectedPairId(pair.id)}
+                                            className={`p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-colors border ${selectedPairId === pair.id ? 'bg-white border-slate-400' : 'bg-white border-slate-200 hover:bg-slate-50'}`}
+                                        >
+                                            <div className="flex items-center space-x-4">
+                                                <div className="text-slate-400 font-bold font-mono text-lg w-8">#{idx + 1}</div>
+                                                <div>
+                                                    <div className="text-slate-900 font-bold">{pair.productSize} bp</div>
+                                                    <div className="text-xs text-slate-500 flex space-x-3">
+                                                        <span className="text-blue-600">F: {pair.forward.tmNN.toFixed(1)}°</span>
+                                                        <span className="text-indigo-600">R: {pair.reverse.tmNN.toFixed(1)}°</span>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    )}
-
-                                    {/* List */}
-                                    <div className="space-y-3">
-                                        {designResults.map((pair, idx) => (
-                                            <div
-                                                key={pair.id}
-                                                onClick={() => setSelectedPairId(pair.id)}
-                                                className={`p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all border ${selectedPairId === pair.id ? 'bg-white/10 border-white/30' : 'bg-transparent border-white/5 hover:bg-white/5'}`}
-                                            >
-                                                <div className="flex items-center space-x-4">
-                                                    <div className="text-white/30 font-bold font-mono text-lg w-8">#{idx + 1}</div>
-                                                    <div>
-                                                        <div className="text-white font-bold">{pair.productSize} bp</div>
-                                                        <div className="text-xs text-white/50 flex space-x-3">
-                                                            <span className="text-cyan-200">F: {pair.forward.tmNN.toFixed(1)}°</span>
-                                                            <span className="text-purple-200">R: {pair.reverse.tmNN.toFixed(1)}°</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className="text-right flex items-center gap-3">
-                                                    <span
-                                                        title={pair.structureVerdict === 'ok' ? 'No significant secondary structure' : 'Secondary structure detected'}
-                                                        className={`w-2 h-2 rounded-full ${
-                                                            pair.structureVerdict === 'ok' ? 'bg-emerald-400'
-                                                                : pair.structureVerdict === 'warn' ? 'bg-amber-400' : 'bg-red-400'}`}
-                                                    />
-                                                    {selectedPairId === pair.id ? <CheckCircle className="text-emerald-400" size={20} /> : <ArrowRight className="text-white/20" size={20} />}
-                                                </div>
+                                            <div className="text-right flex items-center gap-3">
+                                                <span
+                                                    title={pair.structureVerdict === 'ok' ? 'No significant secondary structure' : 'Secondary structure detected'}
+                                                    className={`w-2 h-2 rounded-full ${
+                                                        pair.structureVerdict === 'ok' ? 'bg-emerald-500'
+                                                            : pair.structureVerdict === 'warn' ? 'bg-amber-500' : 'bg-red-500'}`}
+                                                />
+                                                {selectedPairId === pair.id ? <CheckCircle className="text-emerald-500" size={20} /> : <ArrowRight className="text-slate-300" size={20} />}
                                             </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="h-full min-h-[400px] flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-white/10 rounded-3xl bg-white/5">
-                                    {isDesigning ? (
-                                        <div className="animate-pulse">
-                                            <div className="w-16 h-16 bg-white/20 rounded-full mb-4 mx-auto" />
-                                            <div className="text-white/50">Scanning genome sector...</div>
                                         </div>
-                                    ) : hasSearched ? (
-                                        <>
-                                            <XCircle size={48} className="text-red-400 mb-4" />
-                                            <h3 className="text-xl font-bold text-white">No Candidates Found</h3>
-                                            <p className="text-white/50 mt-2 max-w-sm">Relax constraints (Tm range, Product size) to expand search parameters.</p>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Layers size={48} className="text-white/20 mb-4" />
-                                            <h3 className="text-xl font-bold text-white">Awaiting Input</h3>
-                                            <p className="text-white/50 mt-2 max-w-sm">Enter template sequence to begin primer generation.</p>
-                                        </>
-                                    )}
+                                    ))}
                                 </div>
-                            )}
-                        </div>
+                            </div>
+                        ) : (
+                            <div className="h-full min-h-[400px] flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-slate-200 rounded-2xl text-slate-500">
+                                {isDesigning ? (
+                                    <p>Searching…</p>
+                                ) : hasSearched ? (
+                                    <>
+                                        <XCircle size={40} className="text-red-400 mb-3" />
+                                        <h3 className="text-lg font-bold text-slate-900">No pairs found</h3>
+                                        <p className="mt-2 max-w-sm">Widen the Tm range or product size.</p>
+                                    </>
+                                ) : (
+                                    <p>Paste a template sequence of at least 20 bases.</p>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -390,37 +345,25 @@ const PrimerAnalysis: React.FC = () => {
     }
 
     // ===============================================
-    // MODE: ANALYZE (Standard Light Theme)
+    // MODE: ANALYZE
     // ===============================================
     return (
-        <div className="space-y-8 animate-fadeIn">
+        <div className="space-y-8">
             <PageHeader
-                title="Primer Engine"
-                description="Analyze existing sequences using thermodynamic modeling."
+                title="Primer analysis"
+                description="Tm, annealing temperature and dimers for a primer pair."
                 action={
-                    <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print Report</Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" onClick={() => setMode('design')} icon={<ArrowRight size={16} />}>Design from template</Button>
+                        <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print report</Button>
+                    </div>
                 }
             />
 
-            {/* Mode Switcher Banner */}
-            <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-3xl p-8 text-white relative overflow-hidden shadow-xl">
-                <div className="absolute top-0 right-0 p-8 opacity-20"><Dna size={180} /></div>
-                <div className="relative z-10 max-w-lg">
-                    <h2 className="text-2xl font-bold mb-2">Design New Primers?</h2>
-                    <p className="text-slate-300 mb-6">Switch to our advanced Primer Designer interface to generate optimal pairs from templates.</p>
-                    <button
-                        onClick={() => setMode('design')}
-                        className="bg-white text-slate-900 px-6 py-3 rounded-xl font-bold hover:bg-cyan-50 transition-colors flex items-center"
-                    >
-                        Launch Designer <ArrowRight size={16} className="ml-2" />
-                    </button>
-                </div>
-            </div>
-
-            <Card title="Reaction Parameters" className="border-l-4 border-l-slate-900">
+            <Card title="Reaction parameters">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-900">Polymerase Model</label>
+                        <label className="text-sm font-semibold text-slate-900">Polymerase</label>
                         <div className="relative">
                             <select
                                 value={polymerase}
@@ -445,7 +388,7 @@ const PrimerAnalysis: React.FC = () => {
                         </p>
                     </div>
                     <Input
-                        label="Primer Concentration (nM)"
+                        label="Primer concentration"
                         value={primerConc}
                         onChange={(e) => setPrimerConc(safeNum(e.target.value))}
                         placeholder="500"
@@ -455,7 +398,7 @@ const PrimerAnalysis: React.FC = () => {
 
                 <div className="mt-6 pt-6 border-t border-slate-100">
                     <div className="flex items-baseline justify-between mb-3">
-                        <h4 className="text-sm font-semibold text-slate-900">Buffer Composition</h4>
+                        <h4 className="text-sm font-semibold text-slate-900">Buffer composition</h4>
                         <span className="text-xs text-slate-400">Defaults match a standard 1× HF buffer</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -493,7 +436,7 @@ const PrimerAnalysis: React.FC = () => {
                     <div className="space-y-3">
                         <h2 className="font-bold text-slate-800 flex items-center">
                             <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs mr-2">F</span>
-                            Forward Primer
+                            Forward primer
                         </h2>
                         <textarea
                             className="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:ring-0 font-mono text-sm uppercase transition-colors"
@@ -510,7 +453,7 @@ const PrimerAnalysis: React.FC = () => {
                     <div className="space-y-3">
                         <h2 className="font-bold text-slate-800 flex items-center">
                             <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs mr-2">R</span>
-                            Reverse Primer
+                            Reverse primer
                         </h2>
                         <textarea
                             className="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-0 font-mono text-sm uppercase transition-colors"
@@ -529,9 +472,9 @@ const PrimerAnalysis: React.FC = () => {
                     <Card title="Thermodynamics" className="h-full bg-slate-50/50">
                         {fwd.isValid && rev.isValid && analysisTa !== null ? (
                             <div className="space-y-6">
-                                <div className="flex items-center justify-between bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <div className="flex items-center justify-between bg-white p-6 rounded-2xl border border-slate-200">
                                     <div>
-                                        <div className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Rec. Annealing Temp</div>
+                                        <div className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Recommended annealing temp</div>
                                         <div className="text-4xl font-bold text-slate-900">{analysisTa} °C</div>
                                     </div>
                                     <Thermometer size={32} className="text-emerald-500" />
@@ -539,7 +482,7 @@ const PrimerAnalysis: React.FC = () => {
 
                                 <div className="space-y-3">
                                     <div className="flex justify-between items-center text-sm p-3 bg-white rounded-xl border border-slate-100">
-                                        <span className="text-slate-600">Tm Difference (ΔTm)</span>
+                                        <span className="text-slate-600">Tm difference (ΔTm)</span>
                                         <span className={`font-mono font-bold ${analysisTmDiff > 5 ? 'text-red-500' : 'text-emerald-600'}`}>
                                             {analysisTmDiff.toFixed(1)} °C
                                         </span>
@@ -549,7 +492,7 @@ const PrimerAnalysis: React.FC = () => {
                                         <span className="text-slate-900">SantaLucia 1998 (NN)</span>
                                     </div>
                                     <div className="flex justify-between items-center text-sm p-3 bg-white rounded-xl border border-slate-100">
-                                        <span className="text-slate-600">Salt Correction</span>
+                                        <span className="text-slate-600">Salt correction</span>
                                         <span className="text-slate-900">Entropic + Mg²⁺ equiv.</span>
                                     </div>
                                 </div>
@@ -557,7 +500,7 @@ const PrimerAnalysis: React.FC = () => {
                                 {structures.length > 0 && (
                                     <div className="space-y-3 pt-2">
                                         <div className="flex items-baseline justify-between">
-                                            <h4 className="text-sm font-bold text-slate-900">Secondary Structure</h4>
+                                            <h4 className="text-sm font-bold text-slate-900">Secondary structure</h4>
                                             <span className="text-[11px] text-slate-400">ΔG°37, kcal/mol</span>
                                         </div>
                                         {structures.map(({ label, s }) => (
@@ -624,7 +567,7 @@ const TM_COLOR: Record<'blue' | 'indigo', string> = {
 };
 
 const PrimerBadge: React.FC<{ p: PrimerResult, color?: 'blue' | 'indigo' }> = ({ p, color = 'blue' }) => (
-    <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm text-xs grid grid-cols-3 gap-2 mt-2">
+    <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs grid grid-cols-3 gap-2 mt-2">
         <div>
             <span className="text-slate-400 block uppercase text-[10px] font-bold">Length</span>
             <span className="font-bold text-slate-700">{p.length} bp</span>

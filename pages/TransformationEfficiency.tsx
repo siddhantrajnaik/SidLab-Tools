@@ -22,14 +22,14 @@ const TransformationEfficiency: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Transformation Efficiency"
-        description="Transformants per µg from a colony count, and how many colonies a batch of cells should give."
+        title="Transformation efficiency"
+        description="Transformants per µg from a colony count, and expected colonies for rated cells."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-5">
-          <Card title="What you did">
+          <Card title="Setup">
             <div className="grid grid-cols-2 gap-4">
               <Input label="DNA transformed" value={dnaPg} onChange={e => setDnaPg(num(e.target.value))} unit="pg" />
               <Input label="Recovery volume" value={recovery} onChange={e => setRecovery(num(e.target.value))} unit="µL" />
@@ -45,7 +45,7 @@ const TransformationEfficiency: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          <Card title="Efficiency" className="bg-slate-50/50 border-dashed border-2 border-slate-200">
+          <Card title="Efficiency" className="bg-slate-50">
             <div className="space-y-5">
               <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Transformation efficiency</p>
@@ -58,15 +58,15 @@ const TransformationEfficiency: React.FC = () => {
               <div className="flex items-start text-xs text-slate-500 leading-relaxed">
                 <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
                 <p>
-                  Matches NEB's and Thermo Fisher's worked examples. Efficiency is only comparable under the same conditions —
-                  NEB rates its cells with 100 pg–1 ng of supercoiled pUC19, and ligation products or large plasmids transform
-                  far less efficiently.
+                  Matches NEB's and Thermo Fisher's worked examples. Efficiencies are comparable only under the same
+                  conditions: NEB rates its cells with 100 pg–1 ng of supercoiled pUC19; ligation products and large
+                  plasmids transform far less efficiently.
                 </p>
               </div>
             </div>
           </Card>
 
-          <Card title="What should I expect?">
+          <Card title="Expected colonies">
             <Input label="Rated efficiency of the cells" value={rated} onChange={e => setRated(num(e.target.value))} unit="cfu/µg" />
             <p className="text-sm text-slate-700 mt-4">
               With this setup, cells rated at {formatScientific(safeNum(rated), 1)} cfu/µg should give about{' '}

@@ -22,21 +22,21 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   };
 
   const navItems = [
-    { to: '/', label: 'Explore' },
+    { to: '/', label: 'All tools' },
     { to: '/dilution', label: 'Dilution' },
     { to: '/molarity', label: 'Molarity' },
-    { to: '/restriction', label: 'Rest. Sites' },
+    { to: '/restriction', label: 'Restriction' },
     { to: '/primers', label: 'Primers' },
     { to: '/timer', label: 'Timer' },
     { to: '/fasta', label: 'FASTA' },
-    { to: '/log', label: 'Log Calc' },
+    { to: '/log', label: 'Log' },
     { to: '/cellcount', label: 'Cells' },
-    { to: '/sds', label: 'SDS Gel' },
-    { to: '/percent', label: '%' },
-    { to: '/ph', label: 'pH Calc' },
+    { to: '/sds', label: 'SDS-PAGE' },
+    { to: '/percent', label: 'Percent' },
+    { to: '/ph', label: 'pH' },
     { to: '/protein', label: 'Protein' },
     { to: '/protocols', label: 'Protocols' },
-    { to: '/oops', label: 'Oops!' },
+    { to: '/oops', label: 'Oops' },
   ];
 
   return (
@@ -58,8 +58,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="flex justify-between items-center h-full">
             {/* Logo area */}
             <div className="flex items-center flex-shrink-0 mr-6">
-              <NavLink to="/" className="flex items-center group">
-                <BrandMark className="h-10 w-10 mr-3 transition-transform group-hover:scale-105" />
+              <NavLink to="/" className="flex items-center">
+                <BrandMark className="h-10 w-10 mr-3" />
                 <span className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight font-logo">Sidlab Tools</span>
               </NavLink>
             </div>
@@ -83,6 +83,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div className="md:hidden">
               <button 
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label={mobileMenuOpen ? 'Close search' : 'Search tools'}
                 className={`p-2 rounded-full transition-colors ${mobileMenuOpen ? 'bg-slate-100 text-slate-900' : 'text-slate-500'}`}
               >
                 {mobileMenuOpen ? <X size={20} /> : <Search size={20} />}
@@ -94,7 +95,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Mobile Search Overlay (only visible when toggled on mobile) */}
       {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-b border-slate-100 p-4 animate-fadeIn sticky top-16 z-50">
+          <div className="md:hidden bg-white border-b border-slate-100 p-4 sticky top-16 z-50">
                <input 
                   type="text" 
                   value={navSearch}
@@ -108,7 +109,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       )}
 
       {/* Secondary Header - Rolling Navigation Strip */}
-      <div className="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-16 z-40 print:hidden shadow-[0_2px_10px_rgb(0,0,0,0.02)]">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-40 print:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            <div className="flex items-center space-x-3 overflow-x-auto no-scrollbar py-3">
              {navItems.map((item) => (
@@ -116,10 +117,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                  key={item.to}
                  to={item.to}
                  className={({ isActive }) => `
-                   flex-shrink-0 px-5 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap border
+                   flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap border
                    ${isActive 
-                     ? 'bg-slate-900 text-white border-slate-900 shadow-md shadow-slate-900/10 scale-105' 
-                     : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900 hover:shadow-sm'}
+                     ? 'bg-slate-900 text-white border-slate-900' 
+                     : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'}
                  `}
                >
                  {item.label}
@@ -149,23 +150,23 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                         href="https://wa.me/918249524316" 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="p-2 text-slate-400 hover:text-[#25D366] hover:bg-green-50 rounded-full transition-all"
+                        className="p-2 text-slate-400 hover:text-[#25D366] hover:bg-green-50 rounded-full transition-colors"
                         title="Chat on WhatsApp"
+                        aria-label="WhatsApp"
                     >
                         <WhatsAppIcon className="h-5 w-5" />
                     </a>
                     <a 
                         href="mailto:siddhantrajnaik@gmail.com" 
-                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all"
+                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
                         title="Send Email"
+                        aria-label="Email"
                     >
                         <Mail size={20} />
                     </a>
                 </div>
 
                 <div className="flex space-x-6 text-sm font-medium text-slate-500 items-center">
-                    <a href="#" className="hover:text-slate-900">Terms</a>
-                    <a href="#" className="hover:text-slate-900">Privacy</a>
                     <NavLink to="/cookies" className="hover:text-slate-900">Cookies</NavLink>
                 </div>
             </div>

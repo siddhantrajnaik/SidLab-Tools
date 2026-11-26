@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, Printer, Dna, CheckCircle, AlertTriangle, Info } from 'lucide-react';
+import { RefreshCw, Printer, CheckCircle, AlertTriangle, Info } from 'lucide-react';
 import { PageHeader, Card, Input, Button, Select } from '../components/UI';
 import { safeNum, formatScientific } from '../utils';
 import { AVG_MW } from '../lib/sequence';
@@ -67,7 +67,7 @@ const NucleicAcid: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Nucleic Acid Quantification"
+        title="Nucleic acid quantification"
         description="Concentration and purity of DNA or RNA from absorbance readings."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
@@ -80,7 +80,7 @@ const NucleicAcid: React.FC = () => {
             </Button>
           }>
             <div className="space-y-6">
-              <Select label="Sample Type" value={species} onChange={e => setSpecies(e.target.value as Species)}>
+              <Select label="Sample type" value={species} onChange={e => setSpecies(e.target.value as Species)}>
                 {(Object.keys(SPECIES) as Species[]).map(s => (
                   <option key={s} value={s}>{SPECIES[s].label} — 1 A₂₆₀ = {SPECIES[s].factor} ng/µL</option>
                 ))}
@@ -96,15 +96,15 @@ const NucleicAcid: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input label="Dilution Factor" value={dilution} onChange={e => setDilution(num(e.target.value))} placeholder="1 = undiluted" />
-                <Input label="Path Length (cm)" value={pathLength} onChange={e => setPathLength(num(e.target.value))} placeholder="1" unit="cm" />
+                <Input label="Dilution factor" value={dilution} onChange={e => setDilution(num(e.target.value))} placeholder="1 = undiluted" />
+                <Input label="Path length" value={pathLength} onChange={e => setPathLength(num(e.target.value))} placeholder="1" unit="cm" />
               </div>
 
               <Input
-                label={`Fragment Length (optional, for molarity)`}
+                label="Fragment length (optional, for molarity)"
                 value={length}
                 onChange={e => setLength(num(e.target.value))}
-                placeholder={`e.g. 5000`}
+                placeholder="e.g. 5000"
                 unit={cfg.unit}
               />
 
@@ -120,7 +120,7 @@ const NucleicAcid: React.FC = () => {
         <div className="lg:col-span-5 space-y-6">
           <Card title="Results" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
             {hasA260 ? (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
                   <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Concentration</p>
                   <div className="flex items-baseline">
@@ -181,11 +181,7 @@ const NucleicAcid: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                <Dna size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                <p className="font-medium text-slate-500">Enter an A₂₆₀ reading</p>
-                <p className="text-sm mt-2 max-w-[200px]">Add A₂₈₀ and A₂₃₀ to check the sample for contamination.</p>
-              </div>
+              <p className="text-sm text-slate-500 text-center py-12">Enter A₂₆₀; add A₂₈₀ and A₂₃₀ for purity.</p>
             )}
           </Card>
         </div>

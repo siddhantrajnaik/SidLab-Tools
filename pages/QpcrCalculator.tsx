@@ -62,8 +62,8 @@ const QpcrCalculator: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="qPCR Analysis"
-        description="Amplification efficiency from a standard curve, and efficiency-corrected relative quantification."
+        title="qPCR analysis"
+        description="Efficiency from a standard curve, and efficiency-corrected fold change."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -76,8 +76,7 @@ const QpcrCalculator: React.FC = () => {
             </Button>
           }>
             <p className="text-sm text-slate-500 mb-4">
-              Paste a column of each, in the same order — straight from the instrument export is fine.
-              Use one Cq per dilution, or the mean of the replicates.
+              One column each, in the same order. One Cq per dilution, or the replicate mean.
             </p>
             <div className="grid grid-cols-2 gap-4">
               <label className="block">
@@ -103,7 +102,7 @@ const QpcrCalculator: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7">
-          <Card title="Efficiency" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+          <Card title="Efficiency" className="bg-slate-50 h-full">
             {curve ? (
               <div className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -129,9 +128,8 @@ const QpcrCalculator: React.FC = () => {
                 {curve.aboveTheoretical && (
                   <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
                     <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
-                    Above 100%: the slope is shallower than −3.32, which would mean more than doubling
-                    per cycle. MIQE 2.0 attributes this to pipetting error in the dilution series rather
-                    than a real efficiency — check the dilutions before trusting it.
+                    Above 100%: a slope shallower than −3.32 implies more than doubling per cycle. MIQE 2.0
+                    attributes this to pipetting error in the dilution series, not real efficiency — check the dilutions.
                   </div>
                 )}
 
@@ -142,10 +140,10 @@ const QpcrCalculator: React.FC = () => {
                 <div className="flex items-start text-xs text-slate-500 leading-relaxed">
                   <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
                   <p>
-                    There is no pass/fail verdict here on purpose. The "90–110%, R² &gt; 0.98" rule is often
-                    attributed to MIQE, but MIQE 2.0 (Bustin et al., Clin Chem 2025) endorses no acceptance
-                    window and no R² cutoff — it asks for the efficiency to be reported with its confidence
-                    interval, over four to five orders of magnitude with at least three replicates per step.
+                    No pass/fail verdict. The "90–110%, R² &gt; 0.98" rule is often attributed to MIQE, but
+                    MIQE 2.0 (Bustin et al., Clin Chem 2025) endorses no acceptance window and no R² cutoff. It
+                    asks for efficiency with its confidence interval, over four to five orders of magnitude, with
+                    at least three replicates per step.
                   </p>
                 </div>
 
@@ -180,7 +178,7 @@ const QpcrCalculator: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7">
-          <Card title="Fold change" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+          <Card title="Fold change" className="bg-slate-50 h-full">
             {allFilled ? (
               <div className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -201,8 +199,8 @@ const QpcrCalculator: React.FC = () => {
                 {differs && (
                   <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
                     <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
-                    The two methods disagree because your efficiencies are not both 100%. The corrected
-                    figure is the one to report; MIQE 2.0 recommends against relying on ΔΔCq.
+                    The methods disagree because the efficiencies are not both 100%. Report the corrected
+                    figure; MIQE 2.0 recommends against relying on ΔΔCq.
                   </div>
                 )}
 

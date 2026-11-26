@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, Printer, FlaskConical, Beaker, AlertTriangle } from 'lucide-react';
+import { RefreshCw, Printer, FlaskConical, AlertTriangle } from 'lucide-react';
 import { PageHeader, Card, Input, Button, Select } from '../components/UI';
 import { usePersistedState, safeNum, formatScientific, UNITS } from '../utils';
 
@@ -15,7 +15,7 @@ const CHEMICALS: Chemical[] = [
   { name: 'NaCl (Sodium Chloride)', mw: 58.44, n: 1 },
   { name: 'Tris-Base', mw: 121.14, n: 1 },
   { name: 'Tris-HCl', mw: 157.60, n: 1 },
-  { name: 'EDTA (Disodium)', mw: 372.24, n: 2 }, // Often used as chelator, n varies, but common context
+  { name: 'EDTA (Disodium)', mw: 372.24, n: 2 }, // n depends on the reaction; 2 is a common convention, not a fixed property
   { name: 'HEPES', mw: 238.30, n: 1 },
   { name: 'NaOH (Sodium Hydroxide)', mw: 40.00, n: 1 },
   { name: 'HCl (Hydrochloric Acid)', mw: 36.46, n: 1 },
@@ -60,7 +60,6 @@ const Molarity: React.FC = () => {
         ...prev,
         mw: chem.mw,
         nFactor: chem.n,
-        // Reset inputs on chem change for safety? No, keep them.
       }));
     }
   };
@@ -86,11 +85,11 @@ const Molarity: React.FC = () => {
     const mwNum = safeNum(mw);
 
     if (!mwNum || mwNum <= 0) {
-        setError('Molecular Weight is required and must be > 0');
+        setError('Molecular weight is required and must be > 0.');
         return;
     }
 
-    // Convert knowns to Base Units (g, L, M)
+    // Convert knowns to base units (g, L, M)
     const massBase = mass !== '' ? safeNum(mass) * UNITS.mass[massUnit] : null;
     const volBase = volume !== '' ? safeNum(volume) * UNITS.volume[volumeUnit] : null;
     const molBase = molarity !== '' ? safeNum(molarity) * UNITS.concentration[molarityUnit] : null;
@@ -98,7 +97,7 @@ const Molarity: React.FC = () => {
     let solved = false;
     let updates: Partial<MolarityStateV2> = {};
 
-    // Logic: Identify missing field
+    // Solve for whichever of mass, volume, molarity is missing
     // 1. Solve for Mass: Mass = M * V * MW
     if (massBase === null && volBase !== null && molBase !== null) {
         const calculatedMassBase = molBase * volBase * mwNum;
@@ -108,7 +107,7 @@ const Molarity: React.FC = () => {
     }
     // 2. Solve for Molarity: M = Mass / (MW * V)
     else if (molBase === null && massBase !== null && volBase !== null) {
-        if (volBase === 0) { setError("Volume cannot be zero"); return; }
+        if (volBase === 0) { setError("Volume cannot be zero."); return; }
         const calculatedMolBase = massBase / (mwNum * volBase);
         const calculatedMol = calculatedMolBase / UNITS.concentration[molarityUnit];
         updates = { molarity: calculatedMol, lastSolvedFor: 'molarity' };
@@ -116,14 +115,14 @@ const Molarity: React.FC = () => {
     }
     // 3. Solve for Volume: V = Mass / (MW * M)
     else if (volBase === null && massBase !== null && molBase !== null) {
-        if (molBase === 0) { setError("Concentration cannot be zero"); return; }
+        if (molBase === 0) { setError("Concentration cannot be zero."); return; }
         const calculatedVolBase = massBase / (mwNum * molBase);
         const calculatedVol = calculatedVolBase / UNITS.volume[volumeUnit];
         updates = { volume: calculatedVol, lastSolvedFor: 'volume' };
         solved = true;
     } 
     else {
-        setError("Please fill in exactly 3 fields (MW + 2 others) to calculate the 4th.");
+        setError("Enter MW and exactly two of mass, volume and molarity.");
     }
 
     if (solved) {
@@ -158,7 +157,7 @@ const Molarity: React.FC = () => {
     <div className="space-y-8">
       <PageHeader 
         title="Molarity & Normality" 
-        description="Professional calculator with unit conversion, chemical presets, and step-by-step breakdown."
+        description="Solves mass, volume or molarity from the other two; shows normality."
         action={
              <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>
         }
@@ -175,7 +174,7 @@ const Molarity: React.FC = () => {
              <div className="space-y-6">
                 {/* Chemical Preset Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Select label="Chemical Preset" value={selectedChem} onChange={handleChemChange}>
+                    <Select label="Chemical preset" value={selectedChem} onChange={handleChemChange}>
                         {CHEMICALS.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                     </Select>
                     <div className="grid grid-cols-2 gap-4">
@@ -201,7 +200,7 @@ const Molarity: React.FC = () => {
                 {/* Core Inputs */}
                 <div className="space-y-5">
                     <Input 
-                        label="Mass / Weight" 
+                        label="Mass" 
                         name="mass"
                         value={state.mass}
                         onChange={handleValueChange}
@@ -249,7 +248,7 @@ const Molarity: React.FC = () => {
                             name="molarity"
                             value={state.molarity}
                             onChange={handleValueChange}
-                            placeholder={state.lastSolvedFor === 'molarity' ? "Calculated" : "Enter Conc"}
+                            placeholder={state.lastSolvedFor === 'molarity' ? "Calculated" : "Enter concentration"}
                             className={state.lastSolvedFor === 'molarity' ? "ring-2 ring-emerald-500/20 rounded-2xl bg-emerald-50/30" : ""}
                             rightElement={
                                 <select 
@@ -284,7 +283,7 @@ const Molarity: React.FC = () => {
                     </div>
                 )}
 
-                <Button onClick={calculate} size="lg" className="w-full shadow-xl shadow-slate-900/10">
+                <Button onClick={calculate} size="lg" className="w-full">
                     Calculate
                 </Button>
              </div>
@@ -293,10 +292,10 @@ const Molarity: React.FC = () => {
         
         {/* Results & Steps Panel */}
         <div className="lg:col-span-5 space-y-6">
-            <Card title="Step-by-Step Guide" className="bg-slate-50/50 border-dashed border-2 border-slate-200 h-full">
+            <Card title="Working" className="h-full">
                 {state.lastSolvedFor ? (
-                    <div className="space-y-6 animate-fadeIn">
-                        <div className="flex items-start space-x-4 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                    <div className="space-y-6">
+                        <div className="flex items-start space-x-4 bg-white p-4 rounded-2xl border border-slate-200">
                             <div className="bg-emerald-100 p-2 rounded-xl text-emerald-600">
                                 <FlaskConical size={20} />
                             </div>
@@ -311,7 +310,7 @@ const Molarity: React.FC = () => {
                         </div>
 
                         <div className="space-y-4">
-                            <h4 className="font-bold text-slate-900 border-b border-slate-200 pb-2">Calculation Logic</h4>
+                            <h4 className="font-bold text-slate-900 border-b border-slate-200 pb-2">Calculation</h4>
                             
                             <div className="text-sm space-y-3 font-mono text-slate-600">
                                 <p className="flex justify-between">
@@ -327,7 +326,7 @@ const Molarity: React.FC = () => {
                                             <p>Conc = {state.molarity} {state.molarityUnit} × {UNITS.concentration[state.molarityUnit]} = {formatScientific(safeNum(state.molarity) * UNITS.concentration[state.molarityUnit])} mol/L</p>
                                         </div>
                                         <div className="p-3 bg-white rounded-xl border border-slate-100 text-xs">
-                                             <p className="mb-1 text-slate-400">2. Solve for Grams:</p>
+                                             <p className="mb-1 text-slate-400">2. Solve for mass:</p>
                                              <p>{formatScientific(safeNum(state.molarity) * UNITS.concentration[state.molarityUnit])} × {formatScientific(safeNum(state.volume) * UNITS.volume[state.volumeUnit])} × {state.mw} = {formatScientific((safeNum(state.molarity) * UNITS.concentration[state.molarityUnit]) * (safeNum(state.volume) * UNITS.volume[state.volumeUnit]) * safeNum(state.mw))} g</p>
                                         </div>
                                     </>
@@ -336,18 +335,14 @@ const Molarity: React.FC = () => {
                         </div>
 
                         {state.nFactor > 1 && (
-                            <div className="bg-blue-50 p-4 rounded-2xl text-sm text-blue-800">
-                                <span className="font-bold block mb-1">Normality Check:</span>
-                                Since n-factor is {state.nFactor}, the Normality is {state.nFactor}× the Molarity.
+                            <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl text-sm text-slate-700">
+                                <span className="font-bold block mb-1">Normality</span>
+                                With n-factor {state.nFactor}, normality is {state.nFactor}× the molarity.
                             </div>
                         )}
                     </div>
                 ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
-                        <Beaker size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                        <p className="font-medium text-slate-500">Ready to calculate</p>
-                        <p className="text-sm mt-2 max-w-[200px]">Enter any 3 values to automatically solve for the 4th.</p>
-                    </div>
+                    <p className="text-sm text-slate-500 py-12 text-center">Enter MW and two of mass, volume and molarity, then calculate.</p>
                 )}
             </Card>
         </div>

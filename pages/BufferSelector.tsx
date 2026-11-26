@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, Printer, Thermometer, AlertTriangle, FlaskConical } from 'lucide-react';
+import { RefreshCw, Printer, Thermometer, AlertTriangle } from 'lucide-react';
 import { PageHeader, Card, Input, Button } from '../components/UI';
 import { safeNum } from '../utils';
 import {
@@ -35,8 +35,8 @@ const BufferSelector: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Buffer Selector"
-        description="Pick a buffer for a target pH, get the recipe, and see what temperature does to it."
+        title="Buffer selector"
+        description="Buffers for a target pH, the recipe, and the pH shift with temperature."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -91,8 +91,7 @@ const BufferSelector: React.FC = () => {
                   </div>
                 )}
                 <p className="text-xs text-slate-500 mt-3 leading-relaxed">
-                  Ordered by how close the pKa is to your target. A buffer works within about one
-                  pH unit of its pKa; outside that it runs out of capacity.
+                  Closest pKa first. A buffer works within about one pH unit of its pKa.
                 </p>
               </div>
             </div>
@@ -129,7 +128,7 @@ const BufferSelector: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          <Card title={`${selected.name} recipe`} className="bg-slate-50/50 border-dashed border-2 border-slate-200">
+          <Card title={`${selected.name} recipe`}>
             <div className="space-y-6">
               {!recipe.inRange && (
                 <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
@@ -140,19 +139,19 @@ const BufferSelector: React.FC = () => {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Acidic form</p>
                   <p className="text-2xl font-bold text-slate-900">{(recipe.acidMol * 1000).toFixed(2)} <span className="text-sm font-medium text-slate-500">mmol</span></p>
                   <p className="text-xs text-slate-500 mt-1">{((1 - baseFraction(pH, recipe.pKa)) * 100).toFixed(1)}% of the buffer</p>
                 </div>
-                <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+                <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Basic form</p>
                   <p className="text-2xl font-bold text-teal-600">{(recipe.baseMol * 1000).toFixed(2)} <span className="text-sm font-medium text-slate-500">mmol</span></p>
                   <p className="text-xs text-slate-500 mt-1">base : acid = {recipe.ratio.toFixed(2)} : 1</p>
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+              <div className="p-5 rounded-2xl border border-slate-200">
                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Working</p>
                 <p className="font-mono text-sm text-slate-700">
                   pH = pKa + log₁₀([base]/[acid]) = {recipe.pKa.toFixed(3)} + log₁₀({recipe.ratio.toFixed(3)}) = {pH.toFixed(2)}
@@ -162,13 +161,12 @@ const BufferSelector: React.FC = () => {
                   {safeNum(molarity)} mM buffer can give is {(Math.LN10 * safeNum(molarity) / 1000 / 4).toFixed(4)}, at its pKa.
                 </p>
                 <p className="text-xs text-slate-500 mt-2">
-                  In practice you dissolve {(((recipe.acidMol + recipe.baseMol) * 1000)).toFixed(2)} mmol of
-                  either form in a little under {safeNum(volume)} mL, titrate to pH {pH.toFixed(2)} at{' '}
-                  {tempC}°C, then make up to volume.
+                  Dissolve {(((recipe.acidMol + recipe.baseMol) * 1000)).toFixed(2)} mmol of either form in
+                  a little under {safeNum(volume)} mL, titrate to pH {pH.toFixed(2)} at {tempC}°C, make up to volume.
                 </p>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+              <div className="p-5 rounded-2xl border border-slate-200">
                 <div className="flex items-center mb-3">
                   <Thermometer size={16} className="text-slate-400 mr-2" />
                   <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Temperature shift</p>
@@ -179,8 +177,7 @@ const BufferSelector: React.FC = () => {
                   </div>
                   <div className="flex-1 pb-1">
                     <p className="text-sm text-slate-600">
-                      Titrated to <span className="font-bold">pH {pH.toFixed(2)}</span> at {tempC}°C, this buffer
-                      actually sits at{' '}
+                      Titrated to <span className="font-bold">pH {pH.toFixed(2)}</span> at {tempC}°C, it is{' '}
                       <span className={`font-bold text-xl ${Math.abs(drift) > 0.2 ? 'text-rose-600' : 'text-teal-600'}`}>
                         pH {shifted.toFixed(2)}
                       </span>{' '}
@@ -188,32 +185,26 @@ const BufferSelector: React.FC = () => {
                     </p>
                     <p className="text-xs text-slate-500 mt-1">
                       {Math.abs(drift) < 0.05
-                        ? 'A negligible shift — this buffer is nearly temperature-independent.'
-                        : `A drift of ${drift > 0 ? '+' : ''}${drift.toFixed(2)} pH units. The acid/base ratio is fixed once the buffer is made, so the pH follows the pKa.`}
+                        ? 'Negligible shift.'
+                        : `Drift ${drift > 0 ? '+' : ''}${drift.toFixed(2)} pH units: the acid/base ratio is fixed once made, so pH follows the pKa.`}
                     </p>
                   </div>
                 </div>
               </div>
 
               <p className="text-[11px] text-slate-400 px-1 leading-relaxed">
-                pKa is computed at each temperature from the van 't Hoff equation using the standard
-                enthalpy and heat capacity of ionization, not interpolated from a single coefficient.
-                All values from Goldberg, Kishore &amp; Lennen, J. Phys. Chem. Ref. Data 31:231 (2002),
-                a NIST critical evaluation.
+                pKa at each temperature from the van 't Hoff equation with the standard enthalpy and
+                heat capacity of ionization, not a single linear coefficient. Values from Goldberg,
+                Kishore &amp; Lennen, J. Phys. Chem. Ref. Data 31:231 (2002), a NIST critical evaluation.
               </p>
             </div>
           </Card>
 
-          <Card title="Why this matters">
-            <div className="flex items-start text-sm text-slate-600 leading-relaxed">
-              <FlaskConical size={18} className="text-slate-300 mr-3 mt-0.5 flex-shrink-0" />
-              <p>
-                Tris moves about −0.028 pH units per °C. A Tris buffer titrated to pH 8.0 on the
-                bench is close to pH 8.6 in a 4 °C cold room, and closer to pH 7.7 in a 37 °C
-                incubator — a whole unit of swing across a single experiment. HEPES and phosphate
-                move a fifth and a tenth as far, which is exactly why Good set out to find them.
-              </p>
-            </div>
+          <Card title="Tris and temperature">
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Tris shifts about −0.028 pH units per °C: pH 8.0 at the bench is about 8.6 at 4 °C and
+              7.7 at 37 °C. HEPES and phosphate shift about a fifth and a tenth as much.
+            </p>
           </Card>
         </div>
       </div>

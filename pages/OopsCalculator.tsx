@@ -71,7 +71,7 @@ const OopsCalculator: React.FC = () => {
   const calculate = () => {
     const { mode } = state;
     setError(null);
-    const missing = 'Please fill in every field above (all values must be greater than 0).';
+    const missing = 'Fill in every field above (all values must be greater than 0).';
     let errorPct = 0;
     let severity: Severity = 'minor';
     let phSeverity: Severity | null = null;
@@ -94,7 +94,7 @@ const OopsCalculator: React.FC = () => {
             errorPct = ((actual - desired) / desired) * 100;
 
             if (Math.abs(errorPct) < 1) {
-                header = "Within Tolerance";
+                header = "Within 1% of target";
                 message = "The mass difference is negligible.";
                 actionType = 'ok';
             } else if (errorPct > 0) {
@@ -104,14 +104,14 @@ const OopsCalculator: React.FC = () => {
                 const newTotalVol = plannedVol * (actual / desired);
                 const volToAdd = newTotalVol - plannedVol;
 
-                header = "Added Too Much Powder";
-                message = `You added ${actual}g instead of ${desired}g (${errorPct.toFixed(1)}% extra).`;
+                header = "Too much solute added";
+                message = `You added ${actual} instead of ${desired} (${errorPct.toFixed(1)}% extra).`;
                 correction = (
                     <span>
-                        Increase the total solution volume to <strong className="text-blue-600">{formatScientific(newTotalVol)} units</strong>.
+                        Increase the total solution volume to <strong className="text-blue-600">{formatScientific(newTotalVol)}</strong> (same unit as the planned volume).
                         <br/>
                         <span className="text-sm text-slate-500 mt-2 block">
-                            Add roughly <strong>{formatScientific(volToAdd)} units</strong> of solvent to your current preparation.
+                            Add about <strong>{formatScientific(volToAdd)}</strong> of solvent to your current preparation.
                         </span>
                     </span>
                 );
@@ -120,11 +120,11 @@ const OopsCalculator: React.FC = () => {
                 // Added too little solute -> Too Dilute
                 // Fix: Add more solute
                 const missing = desired - actual;
-                header = "Added Too Little Powder";
-                message = `You added ${actual}g instead of ${desired}g.`;
+                header = "Too little solute added";
+                message = `You added ${actual} instead of ${desired}.`;
                 correction = (
                     <span>
-                        Simply add <strong className="text-emerald-600">{formatScientific(missing)}g</strong> more solute to the mix.
+                        Add <strong className="text-emerald-600">{formatScientific(missing)}</strong> more solute (same unit as the masses above).
                     </span>
                 );
                 actionType = 'add';
@@ -140,8 +140,8 @@ const OopsCalculator: React.FC = () => {
             errorPct = ((actualVol - desiredVol) / desiredVol) * 100;
 
             if (Math.abs(errorPct) < 1) {
-                header = "Volume OK";
-                message = "The volume is correct.";
+                header = "Within 1% of target";
+                message = "The volume difference is negligible.";
                 actionType = 'ok';
             } else if (errorPct > 0) {
                 // Too much liquid -> Too Dilute
@@ -152,14 +152,14 @@ const OopsCalculator: React.FC = () => {
                 const newMassNeeded = targetConc * actualVol;
                 const massToAdd = newMassNeeded - soluteMass;
 
-                header = "Overshot Volume";
+                header = "Too much liquid added";
                 message = `You filled to ${actualVol} instead of ${desiredVol}. The solution is dilute.`;
                 correction = (
                     <span>
-                         Compensate by adding <strong className="text-emerald-600">{formatScientific(massToAdd)} units</strong> more solute (mass).
+                         Add <strong className="text-emerald-600">{formatScientific(massToAdd)}</strong> more solute (same unit as the solute mass).
                          <br/>
                          <span className="text-xs text-slate-400 mt-1 block">
-                            This creates a larger volume of the correct concentration.
+                            This gives a larger volume at the intended concentration.
                          </span>
                     </span>
                 );
@@ -168,11 +168,11 @@ const OopsCalculator: React.FC = () => {
                 // Too little liquid -> Too Concentrated
                 // Fix: Add liquid
                 const volToAdd = desiredVol - actualVol;
-                header = "Undershot Volume";
+                header = "Too little liquid added";
                 message = `You have ${actualVol} but need ${desiredVol}.`;
                 correction = (
                     <span>
-                        Add <strong className="text-blue-600">{formatScientific(volToAdd)} units</strong> of solvent to reach the target volume.
+                        Add <strong className="text-blue-600">{formatScientific(volToAdd)}</strong> of solvent (same unit as the volumes above) to reach the target volume.
                     </span>
                 );
                 actionType = 'dilute';
@@ -191,8 +191,8 @@ const OopsCalculator: React.FC = () => {
         errorPct = ((actual - target) / target) * 100;
         
         if (Math.abs(errorPct) < 1) {
-             header = "Perfect Match";
-             message = "The concentration is effectively accurate.";
+             header = "Within 1% of target";
+             message = "The concentration difference is negligible.";
              correction = "No adjustment needed.";
              actionType = 'ok';
         } else if (errorPct > 0) {
@@ -201,12 +201,12 @@ const OopsCalculator: React.FC = () => {
              const finalVol = (actual * vol) / target;
              const addVol = finalVol - vol;
              
-             header = "Too Concentrated";
+             header = "Too concentrated";
              message = `You are ${errorPct.toFixed(1)}% over target.`;
              correction = (
                 <span>
-                    Add <strong className="text-blue-600">{formatScientific(addVol)} units</strong> of solvent to your current {vol} units. 
-                    <br/><span className="text-sm text-slate-500 mt-1 block">Final Total Volume: {formatScientific(finalVol)}</span>
+                    Add <strong className="text-blue-600">{formatScientific(addVol)}</strong> of solvent to your current {vol} (same volume unit as entered).
+                    <br/><span className="text-sm text-slate-500 mt-1 block">Final total volume: {formatScientific(finalVol)}</span>
                 </span>
              );
              actionType = 'dilute';
@@ -215,11 +215,11 @@ const OopsCalculator: React.FC = () => {
              // We need to add mass to the current volume to bring it UP to target.
              const missingAmount = (target * vol) - (actual * vol);
              
-             header = "Too Dilute";
+             header = "Too dilute";
              message = `You are ${Math.abs(errorPct).toFixed(1)}% under target.`;
              correction = (
                  <span>
-                    Add <strong className="text-emerald-600">{formatScientific(missingAmount)} units</strong> of solute (mass/moles) directly to your current solution.
+                    Add <strong className="text-emerald-600">{formatScientific(missingAmount)}</strong> of solute directly to your current solution, in concentration unit × volume unit (e.g. mM × mL = µmol; mg/mL × mL = mg).
                     <br/><span className="text-sm text-slate-500 mt-1 block">Do not add more liquid. Dissolve gently.</span>
                  </span>
              );
@@ -242,30 +242,30 @@ const OopsCalculator: React.FC = () => {
         metric = { label: 'Off by', value: `${offset.toFixed(2)} pH units (${Math.pow(10, offset).toFixed(1)}× in [H⁺])` };
 
         if (Math.abs(diff) < 0.05) {
-             header = "pH Acceptable";
-             message = `pH ${actual} is within acceptable range.`;
+             header = "Within 0.05 of target";
+             message = `pH ${actual} is close enough to target.`;
              correction = "No adjustment needed.";
              actionType = 'ok';
         } else if (diff > 0) {
              // Too Basic
-             header = "Too Basic (High pH)";
-             message = `Overshot by ${diff.toFixed(2)} units.`;
+             header = "Too basic (pH high)";
+             message = `Above target by ${diff.toFixed(2)} pH units.`;
              if (diff > 2) {
                  correction = "Critical error (>100x [H+]). Adding enough acid to fix this will significantly alter salt concentration/ionic strength. Remake recommended.";
                  actionType = 'remake';
              } else {
-                 correction = "Add Acid (HCl) dropwise. Calculate volume based on acid molarity if known, otherwise titrate slowly.";
+                 correction = "Add acid (HCl) dropwise. Calculate the volume from the acid molarity if known; otherwise titrate slowly.";
                  actionType = 'add';
              }
         } else {
              // Too Acidic
-             header = "Too Acidic (Low pH)";
-             message = `Undershot by ${Math.abs(diff).toFixed(2)} units.`;
+             header = "Too acidic (pH low)";
+             message = `Below target by ${Math.abs(diff).toFixed(2)} pH units.`;
              if (Math.abs(diff) > 2) {
                  correction = "Critical error. Adding base will alter ionic strength significantly. Remake recommended.";
                  actionType = 'remake';
              } else {
-                 correction = "Add Base (NaOH) dropwise. Watch for temperature spikes.";
+                 correction = "Add base (NaOH) dropwise. Watch for temperature spikes.";
                  actionType = 'add';
              }
         }
@@ -286,15 +286,15 @@ const OopsCalculator: React.FC = () => {
         errorPct = ((actualMoi - target) / target) * 100;
 
         if (Math.abs(errorPct) < 10) {
-             header = "MOI Acceptable";
+             header = "Within 10% of target";
              message = `Actual MOI ${actualMoi.toFixed(2)} is close to target.`;
              correction = "Proceed.";
              actionType = 'ok';
         } else if (errorPct > 0) {
             // Volume of virus that *should* have gone in for the target MOI.
             const wantedVoluL = ((target * cells) / titer) * 1000;
-            header = "MOI Too High";
-            message = `Actual: ${actualMoi.toFixed(2)} (Target: ${target})`;
+            header = "MOI too high";
+            message = `Actual: ${actualMoi.toFixed(2)} (target: ${target})`;
             correction = (
                 <span>
                     Target volume was <strong className="text-blue-600">{formatScientific(wantedVoluL)} μL</strong>, you added {volAddeduL} μL.
@@ -307,8 +307,8 @@ const OopsCalculator: React.FC = () => {
             );
             actionType = Math.abs(errorPct) > 100 ? 'remake' : 'dilute';
         } else {
-            header = "MOI Too Low";
-            message = `Actual: ${actualMoi.toFixed(2)} (Target: ${target})`;
+            header = "MOI too low";
+            message = `Actual: ${actualMoi.toFixed(2)} (target: ${target})`;
             const vTotalmL = (target * cells) / titer;
             const vTotaluL = vTotalmL * 1000;
             const missing = vTotaluL - volAddeduL;
@@ -346,28 +346,29 @@ const OopsCalculator: React.FC = () => {
     <div className="space-y-6">
       <PageHeader 
         title="Oops Calculator" 
-        description="Salvage logic for common laboratory mistakes."
+        description="Corrects a weighing, volume, concentration, pH or MOI mistake."
       />
 
       {/* Mode Selector */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
-            { id: 'prep', label: 'Weigh/Vol Error', icon: Scale },
-            { id: 'concentration', label: 'Conc. Fix', icon: Droplets },
-            { id: 'ph', label: 'pH Adjust', icon: Activity },
+            { id: 'prep', label: 'Weighing or volume', icon: Scale },
+            { id: 'concentration', label: 'Concentration', icon: Droplets },
+            { id: 'ph', label: 'pH', icon: Activity },
             { id: 'moi', label: 'Virus MOI', icon: TestTubes }
         ].map(m => (
             <button
                 key={m.id}
                 onClick={() => handleModeChange(m.id as OopsMode)}
-                className={`p-4 rounded-2xl border transition-all flex flex-col items-center justify-center space-y-2 relative overflow-hidden
+                aria-pressed={state.mode === m.id}
+                className={`p-4 rounded-2xl border transition-colors flex flex-col items-center justify-center space-y-2
                     ${state.mode === m.id 
-                        ? 'bg-slate-900 text-white border-slate-900 shadow-xl scale-105 z-10' 
+                        ? 'bg-slate-900 text-white border-slate-900' 
                         : 'bg-white border-slate-200 text-slate-500 hover:border-pink-300 hover:text-pink-600'
                     }`}
             >
                 <m.icon size={24} />
-                <span className="font-semibold text-xs uppercase tracking-wide">{m.label}</span>
+                <span className="font-semibold text-sm">{m.label}</span>
             </button>
         ))}
       </div>
@@ -375,8 +376,7 @@ const OopsCalculator: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-6 space-y-6">
            <Card title="Diagnose">
-              <div className="space-y-6 animate-fadeIn">
-                 
+              <div className="space-y-6">
                  {/* MODE: Prep Error */}
                  {state.mode === 'prep' && (
                      <>
@@ -385,37 +385,31 @@ const OopsCalculator: React.FC = () => {
                                 onClick={() => { setState(s => ({...s, prepType: 'mass'})); setResult(null); }}
                                 className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${state.prepType === 'mass' ? 'bg-white shadow-sm text-pink-600' : 'text-slate-500'}`}
                             >
-                                Mass Error
+                                Wrong mass
                             </button>
                             <button 
                                 onClick={() => { setState(s => ({...s, prepType: 'volume'})); setResult(null); }}
                                 className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${state.prepType === 'volume' ? 'bg-white shadow-sm text-pink-600' : 'text-slate-500'}`}
                             >
-                                Volume Error
+                                Wrong volume
                             </button>
                         </div>
 
                         {state.prepType === 'mass' ? (
                             <>
-                                <div className="p-4 bg-blue-50 rounded-xl border border-blue-100 text-xs text-blue-800 leading-relaxed">
-                                    <strong>Scenario:</strong> You were supposed to add <b>X</b> grams, but you accidentally added <b>Y</b> grams.
-                                </div>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <Input label="Wanted Mass" name="prepMassTarget" value={state.prepMassTarget} onChange={handleChange} placeholder="e.g. 422g" unit="g/mg"/>
-                                    <Input label="Added Mass" name="prepMassActual" value={state.prepMassActual} onChange={handleChange} placeholder="e.g. 436g" unit="g/mg"/>
+                                    <Input label="Intended mass" name="prepMassTarget" value={state.prepMassTarget} onChange={handleChange} placeholder="e.g. 422g" unit="g/mg"/>
+                                    <Input label="Mass added" name="prepMassActual" value={state.prepMassActual} onChange={handleChange} placeholder="e.g. 436g" unit="g/mg"/>
                                 </div>
-                                <Input label="Planned Total Volume" name="prepVolTarget" value={state.prepVolTarget} onChange={handleChange} placeholder="The volume you intended to make" unit="mL/L"/>
+                                <Input label="Planned total volume" name="prepVolTarget" value={state.prepVolTarget} onChange={handleChange} placeholder="The volume you intended to make" unit="mL/L"/>
                             </>
                         ) : (
                             <>
-                                <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 text-xs text-purple-800 leading-relaxed">
-                                    <strong>Scenario:</strong> You filled the beaker to <b>X</b> mL instead of <b>Y</b> mL (overshot volume).
-                                </div>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <Input label="Wanted Volume" name="prepVolTarget" value={state.prepVolTarget} onChange={handleChange} placeholder="e.g. 400" unit="mL"/>
-                                    <Input label="Added Volume" name="prepVolActual" value={state.prepVolActual} onChange={handleChange} placeholder="e.g. 500" unit="mL"/>
+                                    <Input label="Intended volume" name="prepVolTarget" value={state.prepVolTarget} onChange={handleChange} placeholder="e.g. 400" unit="mL"/>
+                                    <Input label="Volume added" name="prepVolActual" value={state.prepVolActual} onChange={handleChange} placeholder="e.g. 500" unit="mL"/>
                                 </div>
-                                <Input label="Solute Mass in Solution" name="prepSoluteMass" value={state.prepSoluteMass} onChange={handleChange} placeholder="Total mass of powder currently inside" unit="g/mg"/>
+                                <Input label="Solute mass in solution" name="prepSoluteMass" value={state.prepSoluteMass} onChange={handleChange} placeholder="Total mass of powder currently inside" unit="g/mg"/>
                             </>
                         )}
                      </>
@@ -423,20 +417,17 @@ const OopsCalculator: React.FC = () => {
 
                  {state.mode === 'concentration' && (
                      <>
-                        <div className="p-4 bg-blue-50 rounded-xl border border-blue-100 mb-4 text-xs text-blue-800">
-                            <strong>Use Case:</strong> You have a solution of unknown error and you measured the actual concentration (e.g. via OD).
-                        </div>
-                        <Input label="Target Concentration" name="targetConc" value={state.targetConc} onChange={handleChange} placeholder="e.g. 50 mM" />
-                        <Input label="Actual Concentration" name="actualConc" value={state.actualConc} onChange={handleChange} placeholder="Measured Conc" />
-                        <Input label="Current Volume" name="currentVol" value={state.currentVol} onChange={handleChange} placeholder="Total Vol" />
+                        <p className="text-xs text-slate-500">
+                            For a solution whose actual concentration you have measured (e.g. by absorbance).
+                        </p>
+                        <Input label="Target concentration" name="targetConc" value={state.targetConc} onChange={handleChange} placeholder="e.g. 50 mM" />
+                        <Input label="Measured concentration" name="actualConc" value={state.actualConc} onChange={handleChange} placeholder="Measured" />
+                        <Input label="Current volume" name="currentVol" value={state.currentVol} onChange={handleChange} placeholder="Total volume" />
                      </>
                  )}
 
                  {state.mode === 'ph' && (
                      <>
-                        <div className="p-4 bg-pink-50 rounded-xl border border-pink-100 mb-4 text-xs text-pink-800">
-                             <strong>Use Case:</strong> You overshot your pH adjustment.
-                        </div>
                         <Input label="Target pH" name="targetPh" value={state.targetPh} onChange={handleChange} placeholder="e.g. 7.4" />
                         <Input label="Actual pH" name="actualPh" value={state.actualPh} onChange={handleChange} placeholder="Reading" />
                      </>
@@ -445,9 +436,9 @@ const OopsCalculator: React.FC = () => {
                  {state.mode === 'moi' && (
                      <>
                         <Input label="Target MOI" name="targetMoi" value={state.targetMoi} onChange={handleChange} placeholder="e.g. 5" />
-                        <Input label="Number of Cells" name="cellCount" value={state.cellCount} onChange={handleChange} placeholder="Total cells" />
-                        <Input label="Viral Titer (pfu/mL)" name="virusTiter" value={state.virusTiter} onChange={handleChange} placeholder="Stock conc" />
-                        <Input label="Virus Vol Added (µL)" name="virusVolAdded" value={state.virusVolAdded} onChange={handleChange} placeholder="Added vol" />
+                        <Input label="Number of cells" name="cellCount" value={state.cellCount} onChange={handleChange} placeholder="Total cells" />
+                        <Input label="Viral titre (pfu/mL)" name="virusTiter" value={state.virusTiter} onChange={handleChange} placeholder="Stock conc" />
+                        <Input label="Virus volume added (µL)" name="virusVolAdded" value={state.virusVolAdded} onChange={handleChange} placeholder="Added vol" />
                      </>
                  )}
 
@@ -458,8 +449,8 @@ const OopsCalculator: React.FC = () => {
                     </div>
                  )}
 
-                 <Button onClick={calculate} size="lg" className="w-full bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/20" icon={<AlertTriangle size={18}/>}>
-                    Calculate Fix
+                 <Button onClick={calculate} size="lg" className="w-full bg-slate-900 hover:bg-slate-800 text-white">
+                    Calculate fix
                  </Button>
               </div>
            </Card>
@@ -467,11 +458,11 @@ const OopsCalculator: React.FC = () => {
 
         <div className="lg:col-span-6 space-y-6">
            {result ? (
-               <Card title="Correction Plan" className={`h-full border-2 ${result.severity === 'fatal' ? 'border-red-200 bg-red-50/30' : 'border-slate-200'}`}>
-                  <div className="space-y-6 animate-fadeIn">
+               <Card title="Correction" className={`h-full border-2 ${result.severity === 'fatal' ? 'border-red-200 bg-red-50/30' : 'border-slate-200'}`}>
+                  <div className="space-y-6">
                       <div className="flex items-center justify-between">
                           <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${getSeverityColor(result.severity)}`}>
-                             {result.severity} Issue
+                             {result.severity}
                           </span>
                           {result.metric && (
                             <span className="text-xs text-slate-500">
@@ -490,7 +481,7 @@ const OopsCalculator: React.FC = () => {
                          <p className="text-slate-500 mt-2">{result.message}</p>
                       </div>
 
-                      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                      <div className="bg-white p-6 rounded-2xl border border-slate-200">
                           <h4 className="font-bold text-slate-700 mb-2 flex items-center">
                               <ArrowRight className="mr-2 h-4 w-4 text-red-500" />
                               Fix
@@ -508,10 +499,8 @@ const OopsCalculator: React.FC = () => {
                   </div>
                </Card>
            ) : (
-               <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-[32px] p-12 bg-slate-50/50">
-                  <RefreshCw size={48} className="mb-4 text-slate-300" strokeWidth={1} />
-                  <p className="font-medium text-slate-500">Waiting for Data</p>
-                  <p className="text-sm mt-2 max-w-[250px]">Select a mode and enter your mistake to generate a correction protocol.</p>
+               <div className="h-full flex items-center justify-center text-center border border-dashed border-slate-200 rounded-2xl p-12 bg-slate-50">
+                  <p className="text-sm text-slate-500">Enter what you intended and what you actually did.</p>
                </div>
            )}
         </div>

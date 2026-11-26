@@ -31,8 +31,8 @@ const DecayCalculator: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Radioactive Decay"
-        description="Activity on any date from a calibration date, and how much more to use to make up for decay."
+        title="Radioactive decay"
+        description="Activity on any date, and how much more to use for decay."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
 
@@ -79,7 +79,7 @@ const DecayCalculator: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7 space-y-6">
-          <Card title="On the date of use" className="bg-slate-50/50 border-dashed border-2 border-slate-200">
+          <Card title="On the date of use" className="bg-slate-50">
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -115,9 +115,9 @@ const DecayCalculator: React.FC = () => {
             </p>
             <div className="flex items-start text-xs text-slate-500 leading-relaxed mt-4">
               <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
-              Half-lives are the recommended values of the Decay Data Evaluation Project (DDEP, via LNHB), which NIST
-              lists as superseding its own table. Years are converted at DDEP's 365.242198 days. Physical decay only —
-              radiolysis can degrade a labelled compound faster than its isotope decays.
+              Half-lives: Decay Data Evaluation Project (DDEP, via LNHB) recommended values, which NIST lists as
+              superseding its own table. Years at DDEP's 365.242198 days. Physical decay only; radiolysis can degrade
+              a labelled compound faster than its isotope decays.
             </div>
           </Card>
         </div>
