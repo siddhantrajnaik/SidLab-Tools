@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Printer, Info } from 'lucide-react';
 import { PageHeader, Card, Button } from '../components/UI';
-import { parseColumn } from '../lib/qpcr';
+import { parseCells, pairCells } from '../lib/qpcr';
 import { fitMichaelisMenten, lineweaverBurk, michaelisMenten } from '../lib/kinetics';
 
 const EX_S = '0.5\n1\n2\n4\n8\n16\n32';
@@ -32,11 +32,13 @@ const Plot: React.FC<{ s: number[]; v: number[]; vmax: number; km: number }> = (
 const EnzymeKinetics: React.FC = () => {
   const [sText, setSText] = useState(EX_S);
   const [vText, setVText] = useState(EX_V);
-  const s = useMemo(() => parseColumn(sText), [sText]);
-  const v = useMemo(() => parseColumn(vText), [vText]);
-  const n = Math.min(s.length, v.length);
-  const fit = fitMichaelisMenten(s.slice(0, n), v.slice(0, n));
-  const lb = lineweaverBurk(s.slice(0, n), v.slice(0, n));
+  // Paired row by row, so a blank or unreadable cell drops its own row, not every row after it.
+  const paired = useMemo(() => pairCells(parseCells(sText), parseCells(vText)), [sText, vText]);
+  const s = paired.x;
+  const v = paired.y;
+  const n = s.length;
+  const fit = fitMichaelisMenten(s, v);
+  const lb = lineweaverBurk(s, v);
 
   return (
     <div className="space-y-6">
@@ -62,7 +64,7 @@ const EnzymeKinetics: React.FC = () => {
                   className="mt-2 block w-full rounded-2xl border-slate-200 bg-slate-50 py-3 px-4 font-mono text-sm focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
               </label>
             </div>
-            {s.length !== v.length && s.length && v.length ? <p className="text-xs text-amber-600 mt-3">Using the first {n} pairs.</p> : null}
+            {paired.dropped > 0 || paired.unmatched > 0 ? <p className="text-xs text-amber-600 mt-3">Using {n} complete rows{paired.dropped > 0 ? `; ${paired.dropped} skipped` : ''}{paired.unmatched > 0 ? `; columns differ in length by ${paired.unmatched}` : ''}.</p> : null}
           </Card>
         </div>
 
@@ -83,7 +85,7 @@ const EnzymeKinetics: React.FC = () => {
                   </div>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border border-slate-100">
-                  <Plot s={s.slice(0, n)} v={v.slice(0, n)} vmax={fit.vmax} km={fit.km} />
+                  <Plot s={s} v={v} vmax={fit.vmax} km={fit.km} />
                 </div>
                 <p className="text-xs font-mono text-slate-500">v = Vmax·[S] / (Km + [S]) · n = {fit.n} · residual SS = {fmt(fit.ssr)}</p>
                 {lb && (
@@ -97,7 +99,7 @@ const EnzymeKinetics: React.FC = () => {
                   </div>
                 )}
                 {(() => {
-                  const top = Math.max(...s.slice(0, n));
+                  const top = Math.max(...s);
                   const reached = (100 * top) / (fit.km + top);
                   return (
                     <p className={`text-xs ${reached < 75 ? 'text-amber-700' : 'text-slate-500'}`}>

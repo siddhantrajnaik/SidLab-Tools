@@ -25,9 +25,11 @@ export const downloadCSV = (filename: string, headers: string[], rows: (string |
 
 export const formatScientific = (num: number, decimals = 2): string => {
   if (num === 0) return '0';
-  if (Math.abs(num) < 0.0001 || Math.abs(num) > 10000) {
-    return num.toExponential(decimals);
-  }
+  // Below 0.01, fixed notation with two decimals would print a real value as "0.00";
+  // between 0.01 and 1 it would keep only one or two significant figures.
+  const abs = Math.abs(num);
+  if (abs < 0.01 || abs >= 10000) return num.toExponential(decimals);
+  if (abs < 1) return String(parseFloat(num.toPrecision(Math.max(3, decimals + 1))));
   return num.toFixed(decimals);
 };
 

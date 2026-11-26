@@ -48,7 +48,9 @@ export interface ParsedFormula {
  * requires: Co is cobalt, CO is carbon monoxide.
  */
 export const parseFormula = (input: string): ParsedFormula => {
-  const text = (input || '').replace(/\s+/g, '');
+  // A space before a number starts a hydrate ("MgCl2 6H2O"); any other whitespace is
+  // ignored. Stripping all of it would merge the 6 into the chloride's subscript.
+  const text = (input || '').trim().replace(/\s+(?=\d)/g, '·').replace(/\s+/g, '');
   if (!text) return { atoms: {}, mass: 0 };
 
   // A hydrate dot multiplies everything that follows it, so split there first.

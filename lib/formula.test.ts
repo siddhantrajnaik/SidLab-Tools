@@ -82,6 +82,14 @@ describe('molecular weight', () => {
     expect(parseFormula('Ca(OH)2').atoms).toEqual({ Ca: 1, O: 2, H: 2 });
   });
 
+  it('reads a space before a number as a hydrate separator, not a subscript', () => {
+    // Stripping all whitespace merged "MgCl2 6H2O" into MgCl26 — 964 g/mol against the
+    // true 203.30, a weigh-out nearly five times too heavy.
+    expect(parseFormula('MgCl2 6H2O').mass).toBeCloseTo(parseFormula('MgCl2·6H2O').mass, 9);
+    expect(parseFormula('CuSO4 5H2O').mass).toBeCloseTo(249.68, 1);
+    expect(parseFormula('Na2HPO4 7H2O').mass).toBeCloseTo(268.06, 1);
+  });
+
   it('ignores whitespace', () => {
     expect(parseFormula(' Na Cl ').mass).toBeCloseTo(parseFormula('NaCl').mass, 9);
   });

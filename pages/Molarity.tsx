@@ -15,7 +15,7 @@ const CHEMICALS: Chemical[] = [
   { name: 'NaCl (Sodium Chloride)', mw: 58.44, n: 1 },
   { name: 'Tris-Base', mw: 121.14, n: 1 },
   { name: 'Tris-HCl', mw: 157.60, n: 1 },
-  { name: 'EDTA (Disodium)', mw: 372.24, n: 2 }, // n depends on the reaction; 2 is a common convention, not a fixed property
+  { name: 'EDTA disodium dihydrate', mw: 372.24, n: 2 }, // n depends on the reaction; 2 is a common convention, not a fixed property
   { name: 'HEPES', mw: 238.30, n: 1 },
   { name: 'NaOH (Sodium Hydroxide)', mw: 40.00, n: 1 },
   { name: 'HCl (Hydrochloric Acid)', mw: 36.46, n: 1 },
@@ -60,6 +60,7 @@ const Molarity: React.FC = () => {
         ...prev,
         mw: chem.mw,
         nFactor: chem.n,
+        lastSolvedFor: null,
       }));
     }
   };
@@ -76,7 +77,17 @@ const Molarity: React.FC = () => {
 
   const handleUnitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setState(prev => ({ ...prev, [name]: value }));
+    // Changing a unit must not relabel a number: 5.84 g is not 5.84 mg.
+    setState(prev => {
+      const field = name.replace('Unit', '') as 'mass' | 'volume' | 'molarity';
+      const table = (field === 'mass' ? UNITS.mass : field === 'volume' ? UNITS.volume : UNITS.concentration) as Record<string, number>;
+      const oldFactor = table[prev[name as keyof MolarityStateV2] as string];
+      const newFactor = table[value];
+      if (prev.lastSolvedFor === field && prev[field] !== '' && oldFactor && newFactor) {
+        return { ...prev, [name]: value, [field]: (Number(prev[field]) * oldFactor) / newFactor };
+      }
+      return { ...prev, [name]: value, lastSolvedFor: null };
+    });
   };
 
   const calculate = () => {

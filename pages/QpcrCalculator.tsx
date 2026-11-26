@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Printer, AlertTriangle, Info, RefreshCw } from 'lucide-react';
 import { PageHeader, Card, Input, Button } from '../components/UI';
 import { safeNum } from '../utils';
-import { standardCurve, pfafflRatio, deltaDeltaCq, parseColumn } from '../lib/qpcr';
+import { standardCurve, pfafflRatio, deltaDeltaCq, parseCells, pairCells } from '../lib/qpcr';
 
 const EXAMPLE_QTY = '100000\n10000\n1000\n100\n10';
 const EXAMPLE_CQ = '15.1\n18.5\n21.7\n25.2\n28.4';
@@ -41,14 +41,17 @@ const QpcrCalculator: React.FC = () => {
   const [effT, setEffT] = useState<number | ''>(100);
   const [effR, setEffR] = useState<number | ''>(100);
 
-  const qty = useMemo(() => parseColumn(qtyText), [qtyText]);
-  const cq = useMemo(() => parseColumn(cqText), [cqText]);
-  const n = Math.min(qty.length, cq.length);
-  const usable = qty.slice(0, n).every(q => q > 0);
-  const logQty = qty.slice(0, n).map(q => Math.log10(q));
-  const curve = usable ? standardCurve(logQty, cq.slice(0, n)) : null;
+  // Paired row by row: an "Undetermined" well drops its own row instead of shifting the rest.
+  const paired = useMemo(() => pairCells(parseCells(qtyText), parseCells(cqText)), [qtyText, cqText]);
+  const qty = paired.x;
+  const cq = paired.y;
+  const n = qty.length;
+  const usable = n > 0 && qty.every(q => q > 0);
+  const logQty = qty.map(q => Math.log10(q));
+  const curve = usable ? standardCurve(logQty, cq) : null;
 
-  const allFilled = [tc, rc, tt, rt].every(v => v !== '');
+  // The efficiencies are inputs too: an empty one is not 0%.
+  const allFilled = [tc, rc, tt, rt, effT, effR].every(v => v !== '') && safeNum(effT) > 0 && safeNum(effR) > 0;
   const dd = deltaDeltaCq({ targetControl: safeNum(tc), refControl: safeNum(rc), targetTreated: safeNum(tt), refTreated: safeNum(rt) });
   const eTarget = 1 + safeNum(effT) / 100;
   const eRef = 1 + safeNum(effR) / 100;
@@ -92,9 +95,11 @@ const QpcrCalculator: React.FC = () => {
                   className="block w-full rounded-2xl border-slate-200 bg-slate-50 py-3 px-4 font-mono text-sm focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
               </label>
             </div>
-            {qty.length !== cq.length && qty.length > 0 && cq.length > 0 && (
+            {(paired.dropped > 0 || paired.unmatched > 0) && (
               <p className="text-xs text-amber-600 mt-3">
-                {qty.length} quantities but {cq.length} Cq values — using the first {n} pairs.
+                Using {n} complete rows
+                {paired.dropped > 0 && ` — ${paired.dropped} row${paired.dropped === 1 ? '' : 's'} skipped (a blank, "Undetermined" or unreadable cell)`}
+                {paired.unmatched > 0 && ` — the columns differ in length by ${paired.unmatched}`}.
               </p>
             )}
             {!usable && <p className="text-xs text-red-600 mt-3">Every input quantity must be greater than zero to take its logarithm.</p>}
@@ -134,7 +139,7 @@ const QpcrCalculator: React.FC = () => {
                 )}
 
                 <div className="bg-white p-4 rounded-2xl border border-slate-100">
-                  <CurvePlot x={logQty} y={cq.slice(0, n)} slope={curve.slope} intercept={curve.intercept} />
+                  <CurvePlot x={logQty} y={cq} slope={curve.slope} intercept={curve.intercept} />
                 </div>
 
                 <div className="flex items-start text-xs text-slate-500 leading-relaxed">
@@ -217,7 +222,7 @@ const QpcrCalculator: React.FC = () => {
                 </p>
               </div>
             ) : (
-              <p className="text-slate-400 text-center py-16">Enter all four Cq values.</p>
+              <p className="text-slate-400 text-center py-16">Enter all four Cq values and both efficiencies.</p>
             )}
           </Card>
         </div>

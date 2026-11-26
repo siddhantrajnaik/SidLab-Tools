@@ -101,7 +101,19 @@ const Dilution: React.FC = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     if (name.endsWith('Unit')) {
-        setValues(prev => ({ ...prev, [name]: value }));
+        // Changing a unit must not relabel a number: 0.5 mL is not 0.5 µL.
+        setValues(prev => {
+            const field = name.replace('Unit', '') as 'c1' | 'v1' | 'c2' | 'v2';
+            const table = field.startsWith('c') ? UNITS.concentration : UNITS.volume;
+            const oldFactor = (table as Record<string, number>)[prev[name as keyof DilutionStateV2] as string];
+            const newFactor = (table as Record<string, number>)[value];
+            if (prev.lastSolvedFor === field && prev[field] !== '' && oldFactor && newFactor) {
+                // The solved value: convert it so the quantity stays the same.
+                return { ...prev, [name]: value, [field]: (Number(prev[field]) * oldFactor) / newFactor };
+            }
+            // An input: its meaning changed, so the old result no longer follows from it.
+            return { ...prev, [name]: value, lastSolvedFor: null };
+        });
     } else {
         setValues(prev => ({
             ...prev,

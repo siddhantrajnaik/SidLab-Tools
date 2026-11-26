@@ -200,3 +200,45 @@ export const parseColumn = (text: string): number[] =>
   (text.match(/-?\d*\.?\d+(?:[eE][-+]?\d+)?/g) || [])
     .map(Number)
     .filter(n => isFinite(n));
+
+const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
+const THOUSANDS = /^[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+
+/** One pasted cell as a number, or null if it is not one (Undetermined, a blank, "15,1"). */
+const cellValue = (raw: string): number | null => {
+  const t = raw.trim().replace(/−/g, '-');
+  if (THOUSANDS.test(t)) return Number(t.replace(/,/g, ''));
+  return NUMBER.test(t) ? Number(t) : null;
+};
+
+/**
+ * Pasted column, cell by cell, with a null wherever a cell is not a number — so that rows
+ * stay aligned with another column. Leading non-numeric cells are headers and are dropped,
+ * as are trailing blanks. One line holding several values (comma, tab or space separated)
+ * is read as a row of cells.
+ */
+export const parseCells = (text: string): (number | null)[] => {
+  const lines = (text || '').split(/\r?\n/);
+  const cells = lines.length === 1 ? lines[0].split(/\t|,\s+|;|\s+/).filter(c => c !== '') : lines;
+  const values = cells.map(cellValue);
+  // A header is a leading cell with letters in it ("Cq", "Std 1"). A leading cell that is
+  // merely unreadable ("15,1") is data, and stays as a gap so the rows still line up.
+  let start = 0;
+  while (start < values.length && values[start] === null && (/[A-Za-z]/.test(cells[start]) || cells[start].trim() === '')) start++;
+  let end = values.length;
+  while (end > start && values[end - 1] === null && cells[end - 1].trim() === '') end--;
+  return values.slice(start, end);
+};
+
+/** Pair two pasted columns row by row, dropping any row where either cell is missing. */
+export const pairCells = (a: (number | null)[], b: (number | null)[]) => {
+  const x: number[] = [], y: number[] = [];
+  const n = Math.min(a.length, b.length);
+  let dropped = 0;
+  for (let i = 0; i < n; i++) {
+    const ai = a[i], bi = b[i];
+    if (ai === null || bi === null) { dropped++; continue; }
+    x.push(ai); y.push(bi);
+  }
+  return { x, y, dropped, unmatched: Math.abs(a.length - b.length) };
+};

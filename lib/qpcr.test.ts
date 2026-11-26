@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   linearRegression, tCritical95, efficiencyFromSlope, slopeForEfficiency,
-  standardCurve, pfafflRatio, deltaDeltaCq, parseColumn,
+  standardCurve, pfafflRatio, deltaDeltaCq, parseColumn, parseCells, pairCells,
 } from './qpcr';
 
 describe('linear regression', () => {
@@ -168,5 +168,40 @@ describe('pasted columns', () => {
 
   it('skips headers and blanks, and keeps scientific notation', () => {
     expect(parseColumn('Cq\n\n 15.1\nUndetermined\n1e-3')).toEqual([15.1, 0.001]);
+  });
+});
+
+describe('row-aware pasting', () => {
+  it('keeps rows aligned when a well is Undetermined, instead of shifting later values up', () => {
+    // Plate readers mark no-amplification wells "Undetermined". Extracting numbers column
+    // by column paired 1e3 with 25.2 and 1e2 with 28.4 — a 64% "efficiency" from a 100% curve.
+    const qty = parseCells('100000\n10000\n1000\n100\n10');
+    const cq = parseCells('15.1\n18.5\nUndetermined\n25.2\n28.4');
+    const { x, y, dropped } = pairCells(qty, cq);
+    expect(x).toEqual([100000, 10000, 100, 10]);
+    expect(y).toEqual([15.1, 18.5, 25.2, 28.4]);
+    expect(dropped).toBe(1);
+  });
+
+  it('skips header rows, even ones containing digits', () => {
+    expect(parseCells('Cq\n15.1\n18.5')).toEqual([15.1, 18.5]);
+    expect(parseCells('Std 1\n15.1')).toEqual([15.1]);
+  });
+
+  it('reads thousands separators and a Unicode minus correctly', () => {
+    expect(parseCells('100,000\n1,000,000')).toEqual([100000, 1000000]);
+    expect(parseCells('\u22123.3')).toEqual([-3.3]);
+  });
+
+  it('refuses to guess at a decimal comma rather than splitting it into two numbers', () => {
+    expect(parseCells('15,1\n18.5')).toEqual([null, 18.5]);
+  });
+
+  it('still accepts a single line of values', () => {
+    expect(parseCells('15.1, 18.5\t21.7 25.2')).toEqual([15.1, 18.5, 21.7, 25.2]);
+  });
+
+  it('ignores trailing blank lines but keeps a blank in the middle as a gap', () => {
+    expect(parseCells('1\n\n3\n\n')).toEqual([1, null, 3]);
   });
 });
