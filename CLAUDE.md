@@ -22,7 +22,18 @@ Bugs found this way so far: primer Tm reading ~12 °C low (no Mg²⁺ term), Q5 
 3 °C off, SDS-PAGE APS and TEMED at twice Bio-Rad's published amounts, `log₁₀(1)`
 rendering a blank panel, the PCR master mix ignoring its own reaction-volume input,
 a very dilute strong acid coming out basic because the pH calculator ignored the H⁺
-already in the water, and lithium's atomic weight 0.4% high.
+already in the water, lithium's atomic weight 0.4% high, "MgCl2 6H2O" parsed as MgCl26
+(964 g/mol), 0.0123 displayed as "0.01", a unit change relabelling a result instead of
+converting it, and an "Undetermined" qPCR well shifting every later Cq up a row.
+
+**A vendor's annealing rule belongs to the vendor's Tm calculator.** Taq's Tm − 5 is applied
+to a Tm without the Mg²⁺ term, which is how NEB computes it; applied to the Mg²⁺-adjusted
+Tm it read 5 °C high. Thermo's Phusion rule is stated for its own "modified Breslauer"
+calculator, whose modifications are unpublished, so the page gives no Phusion Ta rather
+than one 4–8 °C low.
+
+**Pasted columns are parsed row by row** (`parseCells`/`pairCells` in `lib/qpcr.ts`): a
+non-numeric cell is a gap that drops its own row, never a reason to shift the rest up.
 
 Two tables of the same constants will drift. The pH calculator kept its own buffer pKa
 list and disagreed with the Buffer Selector by 0.08 for HEPES; both now read from
@@ -141,3 +152,4 @@ a proxy the site calls, not into the bundle.
   pairing; it does not model bulges, internal loops, or hairpin loop entropy the way
   mfold does.
 - The Protocols page ships only two protocols.
+- No Phusion annealing temperature (see above); the user is pointed to Thermo's or NEB's calculator.

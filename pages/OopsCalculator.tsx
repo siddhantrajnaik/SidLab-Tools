@@ -231,7 +231,10 @@ const OopsCalculator: React.FC = () => {
     if (mode === 'ph') {
         const target = safeNum(state.targetPh);
         const actual = safeNum(state.actualPh);
-        if (!target || !actual) { setError(missing); return; }
+        // pH 0 is a real reading (1 M strong acid), so test for an empty field, not falsy.
+        if (state.targetPh === '' || state.actualPh === '' || isNaN(target) || isNaN(actual)) {
+            setError('Enter both the target and the actual pH.'); return;
+        }
 
         const diff = actual - target; // + means too basic, - means too acidic
         // pH is logarithmic, so there is no meaningful percentage to grade: being 0.5
@@ -282,19 +285,21 @@ const OopsCalculator: React.FC = () => {
 
         const volAddedmL = volAddeduL / 1000;
         const actualMoi = (titer * volAddedmL) / cells;
+        // Three significant figures: MOIs of 0.001 are routine, and toFixed(2) printed them as 0.00.
+        const moiStr = String(parseFloat(actualMoi.toPrecision(3)));
         
         errorPct = ((actualMoi - target) / target) * 100;
 
         if (Math.abs(errorPct) < 10) {
              header = "Within 10% of target";
-             message = `Actual MOI ${actualMoi.toFixed(2)} is close to target.`;
+             message = `Actual MOI ${moiStr} is close to target.`;
              correction = "Proceed.";
              actionType = 'ok';
         } else if (errorPct > 0) {
             // Volume of virus that *should* have gone in for the target MOI.
             const wantedVoluL = ((target * cells) / titer) * 1000;
             header = "MOI too high";
-            message = `Actual: ${actualMoi.toFixed(2)} (target: ${target})`;
+            message = `Actual: ${moiStr} (target: ${target})`;
             correction = (
                 <span>
                     Target volume was <strong className="text-blue-600">{formatScientific(wantedVoluL)} μL</strong>, you added {volAddeduL} μL.
@@ -308,7 +313,7 @@ const OopsCalculator: React.FC = () => {
             actionType = Math.abs(errorPct) > 100 ? 'remake' : 'dilute';
         } else {
             header = "MOI too low";
-            message = `Actual: ${actualMoi.toFixed(2)} (target: ${target})`;
+            message = `Actual: ${moiStr} (target: ${target})`;
             const vTotalmL = (target * cells) / titer;
             const vTotaluL = vTotalmL * 1000;
             const missing = vTotaluL - volAddeduL;

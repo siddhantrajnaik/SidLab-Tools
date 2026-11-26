@@ -87,3 +87,16 @@ export const AVG_MW = {
 /** pmol of dsDNA in a given mass. */
 export const pmolDsDNA = (massNg: number, lengthBp: number): number =>
   lengthBp > 0 ? (massNg * 1000) / (lengthBp * AVG_MW.dsDNAPerBp) : 0;
+
+// IUPAC-IUB nucleotide codes (Cornish-Bowden, Nucleic Acids Res 13:3021, 1985), plus '-' for gaps.
+export const NUCLEOTIDE_RE = /^[ACGTURYSWKMBDHVN\-]+$/;
+// The 20 standard amino acids, the IUPAC ambiguity codes B, Z, X, selenocysteine (U),
+// pyrrolysine (O), '*' for a stop and '-' for a gap.
+export const PROTEIN_RE = /^[ACDEFGHIKLMNPQRSTVWYBZXUO*\-]+$/;
+
+/**
+ * A record is valid if it is entirely IUPAC nucleotide codes or entirely protein letters.
+ * The protein alphabet contains every nucleotide letter, so a DNA record with a stray E or
+ * F passes as protein; there is no sourced rule for telling the two apart from letters alone.
+ */
+export const isValidSequence = (seq: string): boolean => NUCLEOTIDE_RE.test(seq) || PROTEIN_RE.test(seq);

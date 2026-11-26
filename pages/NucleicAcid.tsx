@@ -13,9 +13,9 @@ import { nucleicConcentration, A260_FACTORS } from '../lib/labmath';
 type Species = 'dsDNA' | 'ssDNA' | 'RNA';
 
 const SPECIES: Record<Species, { label: string; factor: number; mwPerUnit: number; unit: string; idealA260280: [number, number] }> = {
-  dsDNA: { label: 'Double-stranded DNA', factor: 50, mwPerUnit: AVG_MW.dsDNAPerBp, unit: 'bp', idealA260280: [1.7, 1.9] },
-  ssDNA: { label: 'Single-stranded DNA / oligo', factor: 33, mwPerUnit: AVG_MW.ssDNAPerNt, unit: 'nt', idealA260280: [1.7, 1.9] },
-  RNA:   { label: 'RNA', factor: 40, mwPerUnit: AVG_MW.rnaPerNt, unit: 'nt', idealA260280: [1.9, 2.1] },
+  dsDNA: { label: 'Double-stranded DNA', factor: A260_FACTORS.dsDNA, mwPerUnit: AVG_MW.dsDNAPerBp, unit: 'bp', idealA260280: [1.7, 1.9] },
+  ssDNA: { label: 'Single-stranded DNA / oligo', factor: A260_FACTORS.ssDNA, mwPerUnit: AVG_MW.ssDNAPerNt, unit: 'nt', idealA260280: [1.7, 1.9] },
+  RNA:   { label: 'RNA', factor: A260_FACTORS.RNA, mwPerUnit: AVG_MW.rnaPerNt, unit: 'nt', idealA260280: [1.9, 2.1] },
 };
 
 const NucleicAcid: React.FC = () => {
@@ -28,8 +28,6 @@ const NucleicAcid: React.FC = () => {
   const [length, setLength] = useState<number | ''>('');
 
   const cfg = SPECIES[species];
-  // Factors come from lib/labmath so the tests guard the same numbers the page uses.
-  void A260_FACTORS;
   const num = (v: string): number | '' => (v === '' ? '' : parseFloat(v));
 
   const A = safeNum(a260);

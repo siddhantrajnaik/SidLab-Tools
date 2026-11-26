@@ -26,12 +26,15 @@ const PROTOCOLS: Protocol[] = [
         { id: 's2', text: `Label a 1.5mL tube as "Master Mix".` },
         { id: 'h2', text: 'Master mix components (per reaction × count)', isHeader: true },
         // 18.375 + 2.5 + 0.5 + 1.25 + 1.25 + 0.125 = 24 µL of mix + 1 µL template = 25 µL reaction.
+        // Stocks implied by these volumes: 0.5/25 of 10 mM dNTPs = 200 µM each (NEB M0273);
+        // 1.25/25 of 10 µM primer = 0.5 µM, above NEB M0273's suggested 0.2 µM (range 0.05–1 µM);
+        // 0.125 µL of 5 U/µL Taq = 0.625 U per 25 µL, as in NEB M0273.
         { id: 's3', text: `Water: ${amount(18.375)} μL` },
-        { id: 's4', text: `10x Buffer: ${amount(2.5)} μL` },
-        { id: 's5', text: `dNTPs: ${amount(0.5)} μL` },
-        { id: 's6', text: `Fwd Primer: ${amount(1.25)} μL` },
-        { id: 's7', text: `Rev Primer: ${amount(1.25)} μL` },
-        { id: 's8', text: `Taq Polymerase: ${amount(0.125)} μL` },
+        { id: 's4', text: `10x Buffer (1x final): ${amount(2.5)} μL` },
+        { id: 's5', text: `dNTPs (10 mM each stock, 200 μM each final): ${amount(0.5)} μL` },
+        { id: 's6', text: `Fwd Primer (10 μM stock, 0.5 μM final): ${amount(1.25)} μL` },
+        { id: 's7', text: `Rev Primer (10 μM stock, 0.5 μM final): ${amount(1.25)} μL` },
+        { id: 's8', text: `Taq Polymerase (5 U/μL): ${amount(0.125)} μL` },
         { id: 's9', text: `Aliquot ${perTube.toFixed(1)} μL of Master Mix into PCR tubes.` },
         { id: 's10', text: `Add ${(1 * scale).toFixed(1)} μL of Template DNA to each tube.` },
       ];
@@ -47,9 +50,9 @@ const PROTOCOLS: Protocol[] = [
     steps: (vars) => [
       { id: 'h1', text: 'RIPA buffer additives', isHeader: true },
       { id: 's1', text: `Prepare ${vars.bufferVol} mL of cold RIPA buffer.` },
-      { id: 's2', text: `Add ${(vars.bufferVol * 10).toFixed(1)} μL of PMSF (100x).` },
-      { id: 's3', text: `Add ${(vars.bufferVol * 10).toFixed(1)} μL of Protease Inhibitor Cocktail.` },
-      { id: 's4', text: `Add ${(vars.bufferVol * 10).toFixed(1)} μL of Sodium Orthovanadate.` },
+      { id: 's2', text: `Add ${(vars.bufferVol * 10).toFixed(1)} μL of PMSF (100x stock).` },
+      { id: 's3', text: `Add ${(vars.bufferVol * 10).toFixed(1)} μL of Protease Inhibitor Cocktail (100x stock).` },
+      { id: 's4', text: `Add ${(vars.bufferVol * 10).toFixed(1)} μL of Sodium Orthovanadate (100x stock).` },
       { id: 's5', text: `Keep on ice at all times.` },
     ]
   }
@@ -57,7 +60,8 @@ const PROTOCOLS: Protocol[] = [
 
 const Protocols: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [variables, setVariables] = useState<Record<string, number>>({});
+  // '' is kept as the empty state so a cleared field stays cleared instead of becoming 0.
+  const [variables, setVariables] = useState<Record<string, number | ''>>({});
 
   const activeProtocol = PROTOCOLS.find(p => p.id === selectedId);
 
@@ -72,12 +76,19 @@ const Protocols: React.FC = () => {
   const handleVarChange = (id: string, val: string) => {
     setVariables(prev => ({
       ...prev,
-      [id]: parseFloat(val) || 0
+      [id]: val === '' ? '' : parseFloat(val)
     }));
   };
 
   if (activeProtocol) {
-    const steps = activeProtocol.steps(variables);
+    const numeric: Record<string, number> = {};
+    const complete = activeProtocol.variables.every(v => {
+      const x = variables[v.id];
+      if (x === '' || x === undefined || !Number.isFinite(x) || x <= 0) return false;
+      numeric[v.id] = x;
+      return true;
+    });
+    const steps = complete ? activeProtocol.steps(numeric) : [];
     return (
       <div className="space-y-6">
         <PageHeader 
@@ -111,6 +122,9 @@ const Protocols: React.FC = () => {
           <div className="lg:col-span-3">
              <Card className="min-h-[500px] print:shadow-none print:border-none">
                 <div className="space-y-6">
+                  {!complete && (
+                    <p className="text-slate-500">Enter a value above zero for every variable to see the recipe.</p>
+                  )}
                   {steps.map((step) => {
                     if (step.isHeader) {
                       return (

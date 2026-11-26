@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   cleanSequence, complement, reverseComplement, translate, GENETIC_CODE,
-  gcFraction, composition, pmolDsDNA, AVG_MW,
+  gcFraction, composition, pmolDsDNA, AVG_MW, isValidSequence,
 } from './sequence';
 
 describe('cleaning', () => {
@@ -109,3 +109,16 @@ describe('mass and moles', () => {
     expect(pmolDsDNA(50, 0)).toBe(0);
   });
 });
+
+describe('FASTA record alphabet', () => {
+  it('accepts IUPAC nucleotide codes, including ambiguity codes and gaps', () => {
+    expect(isValidSequence('ACGTRYSWKMBDHVN-')).toBe(true);
+    expect(isValidSequence('ACGU')).toBe(true);
+  });
+  it('accepts protein letters, stops and gaps, and rejects J and digits', () => {
+    expect(isValidSequence('MKWVTFISLLFLFSSAYS*')).toBe(true);
+    expect(isValidSequence('MKJ')).toBe(false);
+    expect(isValidSequence('ACGT1')).toBe(false);
+  });
+});
+

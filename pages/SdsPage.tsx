@@ -240,6 +240,11 @@ const SdsPage: React.FC = () => {
                             <span className="text-lg text-slate-400 font-medium ml-1">%</span>
                         </div>
                     </div>
+                    {safeNum(revAcrylVol) > safeNum(revTotalVol) && safeNum(revTotalVol) > 0 && (
+                        <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100">
+                            The acrylamide volume is larger than the total gel volume, which is impossible: a {revStockConc}% stock cannot give more than {revStockConc}%. Check the volumes.
+                        </div>
+                    )}
                 </div>
             </Card>
         </div>

@@ -341,7 +341,8 @@ const Logarithm: React.FC = () => {
                                                     <div className="text-xs font-semibold text-slate-500 mb-1">If the input is absorbance</div>
                                                     <div className="flex justify-between items-baseline">
                                                         <span className="text-lg font-bold text-slate-700">%T =</span>
-                                                        <span className="text-2xl font-bold text-violet-600">{data.valA.toFixed(1)} %</span>
+                                                        <span className="text-2xl font-bold text-violet-600">{/* Significant figures, not toFixed(1): A = 4 is 0.01 %T, which toFixed printed as 0.0. */}
+                                                        {String(parseFloat(data.valA.toPrecision(3)))} %</span>
                                                     </div>
                                                 </div>
                                                 {data.valB !== null && (

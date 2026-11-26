@@ -158,17 +158,24 @@ const CellCount: React.FC = () => {
                               <span className="text-slate-500 font-medium">cells / mL</span>
                           </div>
 
-                          {/* Viability */}
-                          <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-center">
-                              <p className="text-sm font-semibold text-slate-500 mb-2">Viability</p>
-                              <div className="flex items-baseline">
-                                  <span className={`text-4xl font-bold ${viability > 90 ? "text-emerald-600" : "text-slate-900"}`}>{viability.toFixed(1)}</span>
-                                  <span className="text-xl font-bold text-slate-400 ml-1">%</span>
-                              </div>
-                              <div className="w-full bg-slate-100 h-2 rounded-full mt-4 overflow-hidden">
-                                  <div className={`h-full rounded-full ${viability > 90 ? "bg-emerald-500" : "bg-yellow-500"}`} style={{ width: `${viability}%` }}></div>
-                              </div>
-                          </div>
+                          {/* Viability — only when a dead count was entered; a blank is not zero dead cells */}
+                          {state.deadCount !== '' ? (
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-center">
+                                <p className="text-sm font-semibold text-slate-500 mb-2">Viability</p>
+                                <div className="flex items-baseline">
+                                    <span className={`text-4xl font-bold ${viability > 90 ? "text-emerald-600" : "text-slate-900"}`}>{viability.toFixed(1)}</span>
+                                    <span className="text-xl font-bold text-slate-400 ml-1">%</span>
+                                </div>
+                                <div className="w-full bg-slate-100 h-2 rounded-full mt-4 overflow-hidden">
+                                    <div className={`h-full rounded-full ${viability > 90 ? "bg-emerald-500" : "bg-yellow-500"}`} style={{ width: `${viability}%` }}></div>
+                                </div>
+                            </div>
+                          ) : (
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-center">
+                                <p className="text-sm font-semibold text-slate-500 mb-2">Viability</p>
+                                <p className="text-sm text-slate-400">Enter a dead-cell count (0 if none) to see viability.</p>
+                            </div>
+                          )}
                       </div>
 
                       {/* Yield Section */}
@@ -176,7 +183,7 @@ const CellCount: React.FC = () => {
                           <div className="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between">
                               <div>
                                   <p className="text-sm font-semibold text-slate-500">Total yield</p>
-                                  <p className="text-slate-400 text-xs mt-1">Live + dead, based on {vol} mL volume</p>
+                                  <p className="text-slate-400 text-xs mt-1">{state.deadCount === '' ? 'Live cells only (no dead count entered)' : 'Live + dead'}, based on {vol} mL volume</p>
                               </div>
                               <div className="text-right">
                                   <div className="text-xs text-slate-400">{formatScientific(liveConc * vol)} live</div>

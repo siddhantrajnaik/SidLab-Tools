@@ -90,6 +90,13 @@ describe('molecular weight', () => {
     expect(parseFormula('Na2HPO4 7H2O').mass).toBeCloseTo(268.06, 1);
   });
 
+  it('reads a number after a closing bracket as its subscript, even after a space', () => {
+    expect(parseFormula('(NH4) 2SO4').mass).toBeCloseTo(parseFormula('(NH4)2SO4').mass, 9);
+    expect(parseFormula('(NH4)2SO4').mass).toBeCloseTo(132.14, 1);
+    expect(parseFormula('Fe2(SO4) 3').mass).toBeCloseTo(parseFormula('Fe2(SO4)3').mass, 9);
+    expect(parseFormula('K3[Fe(CN) 6]').mass).toBeCloseTo(329.24, 1);
+  });
+
   it('ignores whitespace', () => {
     expect(parseFormula(' Na Cl ').mass).toBeCloseTo(parseFormula('NaCl').mass, 9);
   });

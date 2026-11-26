@@ -102,7 +102,7 @@ const QpcrCalculator: React.FC = () => {
                 {paired.unmatched > 0 && ` — the columns differ in length by ${paired.unmatched}`}.
               </p>
             )}
-            {!usable && <p className="text-xs text-red-600 mt-3">Every input quantity must be greater than zero to take its logarithm.</p>}
+            {n > 0 && !usable && <p className="text-xs text-red-600 mt-3">Every input quantity must be greater than zero to take its logarithm.</p>}
           </Card>
         </div>
 

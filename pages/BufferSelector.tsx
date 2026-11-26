@@ -18,6 +18,8 @@ const BufferSelector: React.FC = () => {
 
   const pH = safeNum(targetPh);
   const tempC = safeNum(workingC);
+  // An empty pH or temperature field would otherwise read as 0 and show a recipe for pH 0 at 0 °C.
+  const ready = targetPh !== '' && workingC !== '' && Number.isFinite(pH) && Number.isFinite(tempC);
 
   const suggestions = useMemo(() => suggestBuffers(pH, tempC), [pH, tempC]);
   const selected = bufferById(selectedId) ?? BUFFERS[0];
@@ -58,10 +60,16 @@ const BufferSelector: React.FC = () => {
               </div>
 
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  Buffers covering pH {pH.toFixed(2)} at {tempC}°C
-                </p>
-                {suggestions.length === 0 ? (
+                {ready && (
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                    Buffers covering pH {pH.toFixed(2)} at {tempC}°C
+                  </p>
+                )}
+                {!ready ? (
+                  <p className="p-4 rounded-xl bg-slate-50 text-slate-500 text-sm border border-slate-200">
+                    Enter a target pH and temperature.
+                  </p>
+                ) : suggestions.length === 0 ? (
                   <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
                     <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
                     No buffer in this table has a pKa within one unit of pH {pH.toFixed(2)}. The set
@@ -129,6 +137,9 @@ const BufferSelector: React.FC = () => {
 
         <div className="lg:col-span-7 space-y-6">
           <Card title={`${selected.name} recipe`}>
+            {!ready ? (
+              <p className="text-sm text-slate-500">Enter a target pH and temperature to see the recipe.</p>
+            ) : (
             <div className="space-y-6">
               {!recipe.inRange && (
                 <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
@@ -164,6 +175,11 @@ const BufferSelector: React.FC = () => {
                   Dissolve {(((recipe.acidMol + recipe.baseMol) * 1000)).toFixed(2)} mmol of either form in
                   a little under {safeNum(volume)} mL, titrate to pH {pH.toFixed(2)} at {tempC}°C, make up to volume.
                 </p>
+                <p className="text-xs text-slate-500 mt-2">
+                  This is a Henderson–Hasselbalch estimate that ignores ionic strength, so treat the
+                  ratio as a starting point and titrate with a pH meter. For multiply-charged buffers
+                  such as phosphate and citrate the real pH can be off by several tenths.
+                </p>
               </div>
 
               <div className="p-5 rounded-2xl border border-slate-200">
@@ -198,6 +214,7 @@ const BufferSelector: React.FC = () => {
                 Kishore &amp; Lennen, J. Phys. Chem. Ref. Data 31:231 (2002), a NIST critical evaluation.
               </p>
             </div>
+            )}
           </Card>
 
           <Card title="Tris and temperature">

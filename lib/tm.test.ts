@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   NN_PARAMS, NN_INIT_GC, NN_INIT_AT, thermodynamics, effectiveMonovalent,
-  calculatePrimerProps, annealingTemp, DEFAULT_SALT,
+  calculatePrimerProps, annealingTemp, DEFAULT_SALT, taqSalt,
 } from './tm';
 import { reverseComplement } from './sequence';
 
@@ -119,13 +119,25 @@ describe('annealing temperature', () => {
     expect(annealingTemp('q5', p(71, 20), p(75, 20))).toBe(72);
   });
 
-  it('Phusion adds 3 °C only for primers longer than 20 nt', () => {
-    expect(annealingTemp('phusion', p(63.1, 20), p(65.3, 20))).toBe(63);
-    expect(annealingTemp('phusion', p(63.1, 24), p(65.3, 24))).toBe(66);
+  it('gives no Phusion figure, because Thermo’s rule is tied to a Tm method this app does not use', () => {
+    expect(annealingTemp('phusion', p(63.1, 20), p(65.3, 20))).toBeNull();
   });
 
-  it('Taq is Tm − 5', () => {
+  it('Taq is Tm − 5, capped at 68 °C (NEB M0273 anneals at 45–68 °C)', () => {
     expect(annealingTemp('taq', p(63.1, 20), p(65.3, 20))).toBe(58);
+    expect(annealingTemp('taq', p(78, 20), p(80, 20))).toBe(68);
+  });
+
+  it('applies the Taq rule to a Tm without the Mg²⁺ term, as NEB’s calculator does', () => {
+    // 53 °C is NEB's calculator for this pair with Taq, as reproduced by polymerase-tm
+    // 1.0.0 (an unofficial rebuild of NEB's calculator; NEB's site refuses automated
+    // requests). The Mg²⁺-adjusted Tm in the default buffer gave 58 °C.
+    const f = calculatePrimerProps('ATGCGTACGTTAGCCTAGCA', 500, taqSalt(DEFAULT_SALT));
+    const r = calculatePrimerProps('GCGGTCAGCTTGACCTGAAC', 500, taqSalt(DEFAULT_SALT));
+    expect(annealingTemp('taq', f, r)).toBe(53);
+    const fMg = calculatePrimerProps('ATGCGTACGTTAGCCTAGCA', 500, DEFAULT_SALT);
+    const rMg = calculatePrimerProps('GCGGTCAGCTTGACCTGAAC', 500, DEFAULT_SALT);
+    expect(annealingTemp('taq', fMg, rMg)).toBe(58);
   });
 
   it('always keys off the lower-Tm primer, whichever side it is on', () => {

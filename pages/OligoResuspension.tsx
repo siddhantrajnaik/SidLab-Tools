@@ -41,7 +41,13 @@ const OligoResuspension: React.FC = () => {
     : nmolFromMicrograms(safeNum(amount), mw);
   const volUl = resuspensionVolumeUl(nmol, safeNum(target));
   const stockUl = safeNum(target) > 0 ? (safeNum(working) * safeNum(workingVol)) / safeNum(target) : 0;
-  const measured = a260 === '' ? null : concentrationFromA260(safeNum(a260), eps, safeNum(dilution), safeNum(path));
+  // Only report a measured concentration when every input is a usable positive number;
+  // otherwise an empty dilution or path field would display 0 µM as if it were a result.
+  const measuredInputsValid = [a260, dilution, path].every(v => v !== '' && Number.isFinite(v) && v > 0) && eps > 0;
+  const measured = measuredInputsValid
+    ? concentrationFromA260(safeNum(a260), eps, safeNum(dilution), safeNum(path))
+    : null;
+  const workingExceedsStock = safeNum(target) > 0 && safeNum(working) > safeNum(target);
 
   return (
     <div className="space-y-6">
@@ -120,6 +126,11 @@ const OligoResuspension: React.FC = () => {
                   <span className="font-bold text-indigo-600">{stockUl.toFixed(1)} µL</span> stock +{' '}
                   <span className="font-bold">{Math.max(0, safeNum(workingVol) - stockUl).toFixed(1)} µL</span> buffer
                 </p>
+                {workingExceedsStock && (
+                  <p className="text-xs text-amber-700 bg-amber-50 p-3 rounded-xl border border-amber-100">
+                    The working concentration ({safeNum(working)} µM) is higher than the stock ({safeNum(target)} µM); it cannot be made by dilution.
+                  </p>
+                )}
               </div>
             </Card>
 

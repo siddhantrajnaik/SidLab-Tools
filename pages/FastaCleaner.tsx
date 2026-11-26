@@ -1,37 +1,26 @@
-import React, { useState, useRef } from 'react';
-import { ArrowRight, Download, Upload, Copy, Check, Trash2, AlertTriangle, AlignLeft } from 'lucide-react';
-import { PageHeader, Card, Button, Select } from '../components/UI';
+import React, { useState, useRef, useMemo } from 'react';
+import { Download, Upload, Copy, Check, Trash2, AlertTriangle, AlignLeft } from 'lucide-react';
+import { PageHeader, Card, Select } from '../components/UI';
+import { isValidSequence } from '../lib/sequence';
 
-const FastaCleaner: React.FC = () => {
-  const [input, setInput] = useState('');
-  const [output, setOutput] = useState('');
-  const [wrapLength, setWrapLength] = useState<number>(60);
-  const [copied, setCopied] = useState(false);
-  const [stats, setStats] = useState<{ seqs: number; bp: number; errors: number } | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Core cleaning logic
-  const cleanFasta = (text: string, wrap: number) => {
-    if (!text.trim()) {
-      setOutput('');
-      setStats(null);
-      return;
-    }
+
+const cleanFasta = (text: string, wrap: number): { output: string; stats: { seqs: number; bp: number; errors: number } | null } => {
+    if (!text.trim()) return { output: '', stats: null };
 
     let cleanOutput = '';
     let totalSeqs = 0;
     let totalBp = 0;
     let totalErrors = 0;
 
-    // Allow letters, asterisks (stop codons), and hyphens (gaps)
-    const validCharsRegex = /^[A-Za-z\*\-]+$/; 
-    
     // Detect if the input looks like a FASTA file (starts with >)
-    const hasHeader = text.trimStart().startsWith('>');
+    const body = text.replace(/^\s+/, '');
+    const hasHeader = body.startsWith('>');
 
-    // Split records by '>'. 
-    const rawRecords = text.split('>');
-    
+    // A record starts only at a '>' at the beginning of a line; a '>' inside a
+    // header or sequence line does not split it.
+    const rawRecords = body.split(/^>/m);
+
     rawRecords.forEach((record, index) => {
       // If we expect FASTA, the first chunk before the first '>' is usually empty preamble.
       if (hasHeader && index === 0) return;
@@ -71,7 +60,7 @@ const FastaCleaner: React.FC = () => {
           totalSeqs++;
           totalBp += cleanSeq.length;
 
-          if (!validCharsRegex.test(cleanSeq)) {
+          if (!isValidSequence(cleanSeq)) {
               totalErrors++;
           }
 
@@ -89,13 +78,17 @@ const FastaCleaner: React.FC = () => {
       }
     });
 
-    setOutput(cleanOutput.trim());
-    setStats({ seqs: totalSeqs, bp: totalBp, errors: totalErrors });
-  };
+    return { output: cleanOutput.trim(), stats: { seqs: totalSeqs, bp: totalBp, errors: totalErrors } };
+};
 
-  const handleClean = () => {
-    cleanFasta(input, wrapLength);
-  };
+const FastaCleaner: React.FC = () => {
+  const [input, setInput] = useState('');
+  const [wrapLength, setWrapLength] = useState<number>(60);
+  const [copied, setCopied] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Derived from the input, so the output can never lag behind an edit.
+  const { output, stats } = useMemo(() => cleanFasta(input, wrapLength), [input, wrapLength]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -197,9 +190,6 @@ NCBI style (raw):
                              </Select>
                          </div>
                      </div>
-                     <Button onClick={handleClean} size="lg" className="px-8 bg-pink-500 hover:bg-pink-600 text-white" icon={<ArrowRight size={18} />}>
-                        Clean and format
-                     </Button>
                 </div>
             </div>
         </div>

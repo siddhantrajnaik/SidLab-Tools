@@ -33,6 +33,7 @@ interface MolarityStateV2 {
   molarity: number | '';
   molarityUnit: keyof typeof UNITS.concentration;
   lastSolvedFor: 'mass' | 'volume' | 'molarity' | null;
+  chem: string;
 }
 
 const Molarity: React.FC = () => {
@@ -46,14 +47,18 @@ const Molarity: React.FC = () => {
     molarity: '',
     molarityUnit: 'mM',
     lastSolvedFor: null,
+    chem: 'Custom',
   });
 
-  const [selectedChem, setSelectedChem] = useState('Custom');
+  // The preset is persisted with the rest, but shown only while MW and n still match it, so a
+  // restored or hand-edited MW can never sit under another chemical's name.
+  const preset = CHEMICALS.find(c => c.name === state.chem);
+  const selectedChem = preset && preset.name !== 'Custom' && preset.mw === state.mw && preset.n === state.nFactor
+    ? preset.name : 'Custom';
   const [error, setError] = useState<string | null>(null);
 
   const handleChemChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const name = e.target.value;
-    setSelectedChem(name);
     const chem = CHEMICALS.find(c => c.name === name);
     if (chem && name !== 'Custom') {
       setState(prev => ({
@@ -61,7 +66,10 @@ const Molarity: React.FC = () => {
         mw: chem.mw,
         nFactor: chem.n,
         lastSolvedFor: null,
+        chem: name,
       }));
+    } else {
+      setState(prev => ({ ...prev, chem: 'Custom' }));
     }
   };
 
@@ -152,8 +160,8 @@ const Molarity: React.FC = () => {
         molarity: '',
         molarityUnit: 'mM',
         lastSolvedFor: null,
+        chem: 'Custom',
     });
-    setSelectedChem('Custom');
     setError(null);
   };
 

@@ -225,6 +225,16 @@ const PercentSol: React.FC = () => {
   const isWWVol = state.mode === 'ww' && isTotalVolume(state.totalUnit);
   const isVolModeWithMass = state.mode !== 'ww' && isTotalMass(state.totalUnit);
   const needsDensity = isWWVol || isVolModeWithMass;
+  // Solution amount in base units, for the working shown beside the result.
+  const totalInML = safeNum(state.total) * (UNITS.volume[state.totalUnit as keyof typeof UNITS.volume] || 0) / UNITS.volume.mL;
+  const totalInG = safeNum(state.total) * (UNITS.mass[state.totalUnit as keyof typeof UNITS.mass] || 0);
+  // Only a solved percentage can exceed 100 — an entered one is rejected above 100.
+  const solvedPct = state.lastSolvedFor === 'percent' ? safeNum(state.percent) : 0;
+  const pctWarning = solvedPct > 100
+    ? state.mode === 'wv'
+      ? 'Above 100% w/v means more than 1 g of solute per mL of solution. That is implausible for most solutes — check the units and amounts.'
+      : `Above 100% ${state.mode === 'vv' ? 'v/v' : 'w/w'} is physically impossible: the solute cannot exceed the whole solution. Check the units and amounts.`
+    : null;
 
   return (
     <div className="space-y-6">
@@ -399,22 +409,29 @@ const PercentSol: React.FC = () => {
                             </div>
                         </div>
 
+                        {pctWarning && (
+                            <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-200">
+                                <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 shrink-0" />
+                                {pctWarning}
+                            </div>
+                        )}
+
                         <div className="bg-slate-100 p-4 rounded-xl text-xs font-mono text-slate-600 space-y-2">
                              <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 mb-2">Working</div>
-                             {state.mode === 'wv' && <p>Percent (w/v) = (Mass Solute [g] / Vol Solution [mL]) × 100</p>}
-                             {state.mode === 'vv' && <p>Percent (v/v) = (Vol Solute [mL] / Vol Solution [mL]) × 100</p>}
-                             {state.mode === 'ww' && <p>Percent (w/w) = (Mass Solute [g] / Mass Solution [g]) × 100</p>}
-                             
+                             {/* The density conversion comes first: it produces the denominator the % step uses. */}
                              {isWWVol && (
-                                 <p className="text-blue-600 mt-2">
-                                     * Mass Solution = Vol ({state.total} {state.totalUnit}) × ρ ({state.density} g/mL)
+                                 <p className="text-blue-600">
+                                     1. Mass Solution = Vol ({state.total} {state.totalUnit}) × ρ ({state.density} g/mL) = {formatScientific(totalInML * safeNum(state.density))} g
                                  </p>
                              )}
                              {isVolModeWithMass && (
-                                 <p className="text-blue-600 mt-2">
-                                     * Vol Solution = Mass ({state.total} {state.totalUnit}) ÷ ρ ({state.density} g/mL)
+                                 <p className="text-blue-600">
+                                     1. Vol Solution = Mass ({state.total} {state.totalUnit}) ÷ ρ ({state.density} g/mL) = {safeNum(state.density) > 0 ? formatScientific(totalInG / safeNum(state.density)) : '—'} mL
                                  </p>
                              )}
+                             {state.mode === 'wv' && <p>{needsDensity && '2. '}Percent (w/v) = (Mass Solute [g] / Vol Solution [mL]) × 100</p>}
+                             {state.mode === 'vv' && <p>{needsDensity && '2. '}Percent (v/v) = (Vol Solute [mL] / Vol Solution [mL]) × 100</p>}
+                             {state.mode === 'ww' && <p>{needsDensity && '2. '}Percent (w/w) = (Mass Solute [g] / Mass Solution [g]) × 100</p>}
                         </div>
                     </div>
                 ) : (

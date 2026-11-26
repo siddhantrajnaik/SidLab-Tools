@@ -75,6 +75,8 @@ const useCountdown = (initialDurationMs: number) => {
 
   const endTimeRef = useRef<number>(0);
   const rafRef = useRef<number>(0);
+  // The duration last set, so Reset returns to it rather than to the 5:00 default.
+  const durationRef = useRef<number>(initialDurationMs);
 
   const update = () => {
     const remaining = Math.max(0, endTimeRef.current - Date.now());
@@ -113,7 +115,8 @@ const useCountdown = (initialDurationMs: number) => {
     setIsPaused(false);
     setIsComplete(false);
     cancelAnimationFrame(rafRef.current);
-    setTimeLeft(newDuration ?? initialDurationMs);
+    if (newDuration !== undefined) durationRef.current = newDuration;
+    setTimeLeft(durationRef.current);
   };
 
   // Allow setting duration dynamically
@@ -157,38 +160,32 @@ const useIntervalTimer = (workMs: number, restMs: number, totalCycles: number) =
     }, [workMs, restMs, totalCycles, phase, currentCycle]);
 
     const update = () => {
-        const remaining = Math.max(0, endTimeRef.current - Date.now());
-        setTimeLeft(remaining);
-
-        if (remaining <= 0) {
-            // Transition Logic
-            const { phase, cycle, totalCycles, workMs, restMs } = stateRef.current;
-            
-            if (phase === 'WORK') {
-                if (cycle < totalCycles) {
-                    // Transition to REST
-                    setPhase('REST');
-                    stateRef.current.phase = 'REST';
-                    endTimeRef.current = Date.now() + restMs;
-                    rafRef.current = requestAnimationFrame(update);
-                } else {
-                    // All cycles done
-                    setPhase('FINISHED');
-                    cancelAnimationFrame(rafRef.current);
-                }
-            } else if (phase === 'REST') {
-                // Transition to WORK (Next Cycle)
-                const nextCycle = cycle + 1;
-                setCurrentCycle(nextCycle);
-                setPhase('WORK');
-                stateRef.current.cycle = nextCycle;
-                stateRef.current.phase = 'WORK';
-                endTimeRef.current = Date.now() + workMs;
-                rafRef.current = requestAnimationFrame(update);
+        const now = Date.now();
+        const s = stateRef.current;
+        // Each phase ends a fixed time after the previous one ended, not after the frame
+        // that noticed it. Browsers stop animation frames in a background tab, so timing
+        // from Date.now() lost however long the tab was hidden — possibly several phases.
+        while (endTimeRef.current <= now && (s.phase === 'WORK' || s.phase === 'REST')) {
+            if (s.phase === 'WORK' && s.cycle < s.totalCycles) {
+                s.phase = 'REST';
+                endTimeRef.current += s.restMs;
+            } else if (s.phase === 'REST') {
+                s.phase = 'WORK';
+                s.cycle += 1;
+                endTimeRef.current += s.workMs;
+            } else {
+                s.phase = 'FINISHED';
             }
-        } else {
-            rafRef.current = requestAnimationFrame(update);
         }
+        setPhase(s.phase);
+        setCurrentCycle(s.cycle);
+        if (s.phase === 'FINISHED') {
+            setTimeLeft(0);
+            cancelAnimationFrame(rafRef.current);
+            return;
+        }
+        setTimeLeft(endTimeRef.current - now);
+        rafRef.current = requestAnimationFrame(update);
     };
 
     const start = () => {
@@ -446,6 +443,9 @@ const IntervalView: React.FC = () => {
     const [cycles, setCycles] = useState(5);
 
     const { phase, currentCycle, timeLeft, paused, start, pause, reset } = useIntervalTimer(workSec * 1000, restSec * 1000, cycles);
+    // Durations and cycle count are fixed once a run starts; changing them mid-run
+    // silently altered a run already in progress.
+    const locked = phase === 'WORK' || phase === 'REST';
     
     const time = formatTime(timeLeft);
     const isRunning = (phase === 'WORK' || phase === 'REST') && !paused;
@@ -507,27 +507,27 @@ const IntervalView: React.FC = () => {
                         <div>
                             <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Work duration</label>
                             <div className="flex items-center space-x-3">
-                                <button onClick={() => setWorkSec(Math.max(5, workSec - 5))} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Minus size={16}/></button>
+                                <button onClick={() => setWorkSec(Math.max(5, workSec - 5))} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-cyan-700 bg-cyan-50 py-2 rounded-xl">{workSec}s</div>
-                                <button onClick={() => setWorkSec(workSec + 5)} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Plus size={16}/></button>
+                                <button onClick={() => setWorkSec(workSec + 5)} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Plus size={16}/></button>
                             </div>
                         </div>
 
                         <div>
                             <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Rest duration</label>
                             <div className="flex items-center space-x-3">
-                                <button onClick={() => setRestSec(Math.max(0, restSec - 5))} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Minus size={16}/></button>
+                                <button onClick={() => setRestSec(Math.max(0, restSec - 5))} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-orange-700 bg-orange-50 py-2 rounded-xl">{restSec}s</div>
-                                <button onClick={() => setRestSec(restSec + 5)} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Plus size={16}/></button>
+                                <button onClick={() => setRestSec(restSec + 5)} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Plus size={16}/></button>
                             </div>
                         </div>
 
                         <div>
                             <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Cycles</label>
                             <div className="flex items-center space-x-3">
-                                <button onClick={() => setCycles(Math.max(1, cycles - 1))} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Minus size={16}/></button>
+                                <button onClick={() => setCycles(Math.max(1, cycles - 1))} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-slate-700 bg-white border py-2 rounded-xl">{cycles}</div>
-                                <button onClick={() => setCycles(cycles + 1)} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Plus size={16}/></button>
+                                <button onClick={() => setCycles(cycles + 1)} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Plus size={16}/></button>
                             </div>
                         </div>
                     </div>

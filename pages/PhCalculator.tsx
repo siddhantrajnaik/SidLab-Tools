@@ -33,6 +33,8 @@ const PhCalculator: React.FC = () => {
   const [errors, setErrors] = useState<{ strong?: string; weak?: string; buffer?: string }>({});
 
   // --- Calculation Logic ---
+  // Every input handler below also clears its section's result, so a pH computed from
+  // earlier inputs is never left on screen beside values that no longer produce it.
 
   const calculateStrong = () => {
     const c = safeNum(strongConc);
@@ -104,6 +106,7 @@ const PhCalculator: React.FC = () => {
 
   const loadPreset = (pKa: number) => {
     setBufferPKa(pKa);
+    setBufferResult(null);
   };
 
   return (
@@ -125,14 +128,14 @@ const PhCalculator: React.FC = () => {
              </div>
 
              <div className="grid grid-cols-2 gap-4">
-                <Select label="Type" value={strongType} onChange={(e) => setStrongType(e.target.value as any)}>
+                <Select label="Type" value={strongType} onChange={(e) => { setStrongType(e.target.value as any); setStrongResult(null); }}>
                    <option value="acid">Strong acid</option>
                    <option value="base">Strong base</option>
                 </Select>
                 <Input 
                   label="Concentration" 
                   value={strongConc} 
-                  onChange={(e) => setStrongConc(e.target.value)} 
+                  onChange={(e) => { setStrongConc(e.target.value); setStrongResult(null); }} 
                   unit="M"
                   placeholder="e.g. 0.01"
                 />
@@ -176,14 +179,14 @@ const PhCalculator: React.FC = () => {
                 <Input 
                   label="Concentration" 
                   value={weakConc} 
-                  onChange={(e) => setWeakConc(e.target.value)} 
+                  onChange={(e) => { setWeakConc(e.target.value); setWeakResult(null); }} 
                   unit="M"
                   placeholder="0.1"
                 />
                 <Input 
                   label="pKa" 
                   value={weakPKa} 
-                  onChange={(e) => setWeakPKa(e.target.value)} 
+                  onChange={(e) => { setWeakPKa(e.target.value); setWeakResult(null); }} 
                   placeholder="e.g. 4.76"
                 />
              </div>
@@ -238,21 +241,21 @@ const PhCalculator: React.FC = () => {
                 <Input 
                   label="pKa" 
                   value={bufferPKa} 
-                  onChange={(e) => setBufferPKa(e.target.value)} 
+                  onChange={(e) => { setBufferPKa(e.target.value); setBufferResult(null); }} 
                   placeholder="e.g. 7.21"
                 />
                 <div className="grid grid-cols-2 gap-4">
                     <Input 
                       label="[Acid] (HA)" 
                       value={acidConc} 
-                      onChange={(e) => setAcidConc(e.target.value)} 
+                      onChange={(e) => { setAcidConc(e.target.value); setBufferResult(null); }} 
                       unit="M"
                       placeholder="Conc"
                     />
                     <Input 
                       label="[Base] (A⁻)" 
                       value={baseConc} 
-                      onChange={(e) => setBaseConc(e.target.value)} 
+                      onChange={(e) => { setBaseConc(e.target.value); setBufferResult(null); }} 
                       unit="M"
                       placeholder="Conc"
                     />

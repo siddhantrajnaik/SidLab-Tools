@@ -37,7 +37,11 @@ export const DG_LIMIT_THREE_PRIME = -5;
 export type Severity = 'ok' | 'warn' | 'bad';
 
 export interface Structure {
-  /** ΔG°37 of the most stable run found, kcal/mol. 0 means nothing pairs. */
+  /**
+   * ΔG°37 of the run reported, kcal/mol: the most severe one, and among equally severe
+   * runs the most stable. A weaker run at a 3′ end can outrank a stronger internal one.
+   * 0 means nothing pairs.
+   */
   dG: number;
   /** Number of base pairs in that run. */
   pairs: number;
@@ -75,6 +79,7 @@ const runEnergy = (topRun: string): number => {
 };
 
 const THREE_PRIME_WINDOW = 5;
+const RANK: Record<Severity, number> = { ok: 0, warn: 1, bad: 2 };
 
 /**
  * Best (most stable) duplex between two oligos.
@@ -105,13 +110,16 @@ export const worstDuplex = (aRaw: string, bRaw: string): Structure => {
         const bStartInA = -shift; // index in `a` coordinates where b's 3' terminus lies
         const bThree = runStart <= bStartInA + THREE_PRIME_WINDOW - 1 && endExclusive > bStartInA;
         const involves3Prime = aThree || bThree;
-        if (dG < best.dG) {
+        // Rank by severity before energy: a weaker run at a 3' end, judged against the
+        // stricter 3' limit, can matter more than a stronger internal one.
+        const severity = severityOf(dG, involves3Prime);
+        if (RANK[severity] > RANK[best.severity] || (RANK[severity] === RANK[best.severity] && dG < best.dG)) {
           best = {
             dG,
             pairs: len,
             involves3Prime,
             diagram: diagramFor(a, b, shift, runStart, endExclusive),
-            severity: severityOf(dG, involves3Prime),
+            severity,
           };
         }
       }
@@ -174,7 +182,8 @@ export const hairpin = (raw: string): Structure => {
       const stem = seq.slice(i, i + len);
       const dG = runEnergy(stem);
       const involves3Prime = j >= seq.length - THREE_PRIME_WINDOW;
-      if (dG < best.dG) {
+      const severity = severityOf(dG, involves3Prime);
+      if (RANK[severity] > RANK[best.severity] || (RANK[severity] === RANK[best.severity] && dG < best.dG)) {
         const loop = seq.slice(i + len, j - len + 1);
         best = {
           dG,
@@ -185,7 +194,7 @@ export const hairpin = (raw: string): Structure => {
             `   ${' '.repeat(i)}${'|'.repeat(len)}   loop ${loop.length} nt`,
             `3'-${seq.slice(j + 1).split('').reverse().join('')}${seq.slice(j - len + 1, j + 1).split('').reverse().join('')}`,
           ],
-          severity: severityOf(dG, involves3Prime),
+          severity,
         };
       }
     }

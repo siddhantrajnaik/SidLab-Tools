@@ -204,4 +204,16 @@ describe('row-aware pasting', () => {
   it('ignores trailing blank lines but keeps a blank in the middle as a gap', () => {
     expect(parseCells('1\n\n3\n\n')).toEqual([1, null, 3]);
   });
+
+  it('keeps a leading Undetermined as a gap, not a header', () => {
+    expect(parseCells('Undetermined\n18.5\n21.7')).toEqual([null, 18.5, 21.7]);
+    expect(parseCells('Cq\nUndetermined\n18.5')).toEqual([null, 18.5]);
+    expect(parseCells('N/A\n18.5')).toEqual([null, 18.5]);
+  });
+
+  it('reads a single comma-separated line with no spaces as a list', () => {
+    expect(parseCells('0.5,1,2,4,8')).toEqual([0.5, 1, 2, 4, 8]);
+    expect(parseCells('100,000')).toEqual([100000]);
+    expect(parseCells('100,000, 200,000')).toEqual([100000, 200000]);
+  });
 });

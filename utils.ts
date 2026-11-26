@@ -33,12 +33,38 @@ export const formatScientific = (num: number, decimals = 2): string => {
   return num.toFixed(decimals);
 };
 
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+// A stored value from an older build may have a different shape. Keep it only where its
+// type matches the default; for objects, start from the defaults and take each stored key
+// whose type matches, so a missing key falls back to its default instead of undefined and
+// keys the current code doesn't know are dropped. A number field may legitimately hold ''.
+export function reconcileStored<T>(stored: unknown, initialValue: T): T {
+  if (isPlainObject(initialValue)) {
+    if (!isPlainObject(stored)) return initialValue;
+    const merged: Record<string, unknown> = { ...initialValue };
+    for (const k of Object.keys(initialValue)) {
+      if (k in stored) merged[k] = reconcileStored(stored[k], (initialValue as Record<string, unknown>)[k]);
+    }
+    return merged as T;
+  }
+  if (Array.isArray(initialValue)) return (Array.isArray(stored) ? stored : initialValue) as T;
+  if (initialValue === null || initialValue === undefined) return stored as T;
+  if (typeof initialValue === 'number') {
+    return ((typeof stored === 'number' && Number.isFinite(stored)) || stored === '' ? stored : initialValue) as T;
+  }
+  if (initialValue === '' && typeof stored === 'number' && Number.isFinite(stored)) return stored as T;
+  return (typeof stored === typeof initialValue ? stored : initialValue) as T;
+}
+
 // Simple Hook for local storage persistence
 export function usePersistedState<T>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [state, setState] = useState<T>(() => {
     try {
       const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
+      if (!item) return initialValue;
+      return reconcileStored(JSON.parse(item), initialValue);
     } catch (error) {
       console.warn(`Error reading localStorage key "${key}":`, error);
       return initialValue;

@@ -139,3 +139,24 @@ describe('thresholds', () => {
     expect(threeP).toBeGreaterThan(internal);
   });
 });
+
+describe('a 3′-end dimer behind a stronger internal one', () => {
+  it('reports the 3′ run, which fails the stricter limit, not the internal one that passes', () => {
+    // Found in an audit: the strongest run here is internal (−7.5, "ok"), and a weaker
+    // run at the 3′ end (−5.1) was never judged against the −5 kcal/mol 3′ limit.
+    const s = worstDuplex('AAAGCAAAAGACGATAGACG', 'ACTCGTCTTTGGTCTTTTAA');
+    expect(s.involves3Prime).toBe(true);
+    expect(s.severity).not.toBe('ok');
+  });
+});
+
+
+describe('a 3′-end hairpin behind a stronger internal one', () => {
+  it('reports the 3′ stem, which fails the stricter limit', () => {
+    // Internal 7-bp stem at −8.0 (passes the −9 internal limit) and a 5-bp stem closing on
+    // the 3′ end at −5.1 (fails the −5 limit). Keeping only the most stable stem hid it.
+    const s = hairpin('TTGCAGCAGTTTTCTGCTGCTTTTTTGCGAGTTTTCTCGC');
+    expect(s.involves3Prime).toBe(true);
+    expect(s.severity).toBe('warn');
+  });
+});

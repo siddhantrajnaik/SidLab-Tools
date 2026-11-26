@@ -202,6 +202,7 @@ export const parseColumn = (text: string): number[] =>
     .filter(n => isFinite(n));
 
 const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
+const NO_CALL = /^(undetermined|undet\.?|n\/?a|nan|no ?ct|no ?cq|neg(ative)?|-+|—)$/i;
 const THOUSANDS = /^[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
 
 /** One pasted cell as a number, or null if it is not one (Undetermined, a blank, "15,1"). */
@@ -219,12 +220,18 @@ const cellValue = (raw: string): number | null => {
  */
 export const parseCells = (text: string): (number | null)[] => {
   const lines = (text || '').split(/\r?\n/);
-  const cells = lines.length === 1 ? lines[0].split(/\t|,\s+|;|\s+/).filter(c => c !== '') : lines;
+  // One line: "0.5,1,2,4" is a list, "100,000" one number, "100,000, 200,000" two.
+  const one = lines[0].trim();
+  const splitter = /,\s/.test(one) || THOUSANDS.test(one) ? /\t|,\s+|;|\s+/ : /\t|,|;|\s+/;
+  const cells = lines.length === 1 ? lines[0].split(splitter).filter(c => c !== '') : lines;
   const values = cells.map(cellValue);
   // A header is a leading cell with letters in it ("Cq", "Std 1"). A leading cell that is
   // merely unreadable ("15,1") is data, and stays as a gap so the rows still line up.
   let start = 0;
-  while (start < values.length && values[start] === null && (/[A-Za-z]/.test(cells[start]) || cells[start].trim() === '')) start++;
+  // Instrument no-call markers are data, not headers: dropping a leading "Undetermined"
+  // as a header shifted every later row up by one.
+  while (start < values.length && values[start] === null && !NO_CALL.test(cells[start].trim()) &&
+    (/[A-Za-z]/.test(cells[start]) || cells[start].trim() === '')) start++;
   let end = values.length;
   while (end > start && values[end - 1] === null && cells[end - 1].trim() === '') end--;
   return values.slice(start, end);

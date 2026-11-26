@@ -127,7 +127,9 @@ const ProteinProps: React.FC = () => {
                   {ext.reduced === 0 ? (
                     <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
                       <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
-                      No Trp, Tyr or Cys, so no absorbance at 280 nm. Quantify by Bradford or BCA instead.
+                      {ext.oxidised === 0
+                        ? 'No Trp or Tyr, and no cystine, so no absorbance at 280 nm. Quantify by Bradford or BCA instead.'
+                        : `No Trp or Tyr. Only cystines absorb at 280 nm: ε = ${ext.oxidised.toLocaleString()} M⁻¹cm⁻¹ if all ${ext.cystines} form, and zero if reduced — too weak and uncertain for A280. Quantify by Bradford or BCA instead.`}
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

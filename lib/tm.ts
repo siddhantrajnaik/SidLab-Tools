@@ -142,21 +142,34 @@ export const calculatePrimerProps = (
 export type Polymerase = 'taq' | 'q5' | 'phusion';
 
 /**
- * Recommended annealing temperature, keyed off the lower-Tm primer.
+ * Recommended annealing temperature, keyed off the lower-Tm primer, or null where this
+ * app cannot honestly compute one.
  *
- * - Q5: 3 °C above that Tm, capped at 72 °C (NEB Q5 protocol, M0491/M0492).
- * - Phusion: +3 °C for primers longer than 20 nt, else the Tm itself, capped at 72 °C
- *   (Thermo Phusion product information sheet).
- * - Taq: the long-standing Tm − 5 °C rule of thumb.
+ * Each vendor rule was calibrated against one particular Tm calculator, so the Tm it is
+ * applied to has to be computed the same way:
+ *
+ * - Q5: 3 °C above the lower Tm, capped at 72 °C (NEB Q5 protocol, M0491/M0492). Checked
+ *   against NEB's calculator to within 1 °C on the Tm computed in the user's buffer.
+ * - Taq: Tm − 5 °C, capped at 68 °C — the top of the 45–68 °C annealing range in NEB's
+ *   Taq protocol (M0273). The rule predates magnesium corrections: pass the Tm computed
+ *   on monovalent salt alone (see `taqSalt`). Applied to the Mg²⁺-adjusted Tm it read
+ *   5–7 °C above NEB's calculator.
+ * - Phusion: null. Thermo's rule (the lower Tm for primers ≤ 20 nt, +3 °C above that) is
+ *   stated for Tm from Thermo's own calculator, which uses a "modified Breslauer" method
+ *   at 50 mM salt whose modifications are not published. Applied to this app's SantaLucia
+ *   Tm it read 4–8 °C below NEB's Phusion calculator. Thermo, "Optimizing Tm and
+ *   annealing" (thermofisher.com, molecular biology resource library).
  */
 export const annealingTemp = (
   polymerase: Polymerase,
   fwd: { tmNN: number; length: number },
   rev: { tmNN: number; length: number }
-): number => {
-  const limiting = fwd.tmNN <= rev.tmNN ? fwd : rev;
-  const tm = limiting.tmNN;
+): number | null => {
+  const tm = Math.min(fwd.tmNN, rev.tmNN);
   if (polymerase === 'q5') return Math.min(72, Math.round(tm + 3));
-  if (polymerase === 'phusion') return Math.min(72, Math.round(tm + (limiting.length > 20 ? 3 : 0)));
-  return Math.round(tm - 5);
+  if (polymerase === 'taq') return Math.min(68, Math.round(tm - 5));
+  return null;
 };
+
+/** The salt conditions the Taq Tm − 5 rule is applied at: monovalent only, no Mg²⁺. */
+export const taqSalt = (salt: SaltConditions): SaltConditions => ({ ...salt, mgMM: 0, dNTPsMM: 0 });

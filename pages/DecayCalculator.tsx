@@ -5,7 +5,12 @@ import { safeNum } from '../utils';
 import { ISOTOPES, isotopeById, halfLifeDays, fractionRemaining, activityAt, daysUntilFraction, daysBetween } from '../lib/decay';
 
 const num = (v: string): number | '' => (v === '' ? '' : parseFloat(v));
-const today = () => new Date().toISOString().slice(0, 10);
+// Local date and time for a datetime-local input. toISOString() is UTC, which put "today"
+// on the wrong date for anyone east or west of Greenwich near midnight.
+const localStamp = (d: Date) => {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
 const unitName = { h: 'h', d: 'd', a: 'y' } as const;
 const span = (days: number) =>
   !isFinite(days) ? '∞' : days < 2 ? `${(days * 24).toFixed(1)} h` : days < 730 ? `${days.toFixed(1)} d` : `${(days / 365.242198).toFixed(2)} y`;
@@ -14,15 +19,20 @@ const DecayCalculator: React.FC = () => {
   const [id, setId] = useState('P32');
   const [a0, setA0] = useState<number | ''>(250);
   const [unit, setUnit] = useState('µCi');
-  const [refDate, setRefDate] = useState(today());
+  // Date and time, not just the date: ¹⁸F loses half its activity in 1.83 h, so a
+  // date-only input showed 100% remaining for anything used the same day.
+  const [refDate, setRefDate] = useState(() => localStamp(new Date()));
   const [useDate, setUseDate] = useState(() => {
-    const d = new Date(); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10);
+    const d = new Date(); d.setDate(d.getDate() + 7); return localStamp(d);
   });
   const [needed, setNeeded] = useState<number | ''>(50);
 
   const iso = isotopeById(id)!;
   const tHalf = halfLifeDays(iso);
-  const elapsed = daysBetween(new Date(refDate + 'T00:00:00'), new Date(useDate + 'T00:00:00'));
+  const refTime = new Date(refDate);
+  const useTime = new Date(useDate);
+  const datesValid = !isNaN(refTime.getTime()) && !isNaN(useTime.getTime());
+  const elapsed = datesValid ? daysBetween(refTime, useTime) : 0;
   const frac = fractionRemaining(elapsed, tHalf);
   const now = activityAt(safeNum(a0), elapsed, tHalf);
   const scale = frac > 0 ? 1 / frac : 0;
@@ -67,11 +77,11 @@ const DecayCalculator: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="text-sm font-semibold text-slate-900 ml-1">Reference date</span>
-                  <input type="date" value={refDate} onChange={e => setRefDate(e.target.value)} className="mt-2 block w-full rounded-2xl border-slate-200 bg-slate-50 py-3 px-3 text-sm" />
+                  <input type="datetime-local" value={refDate} onChange={e => setRefDate(e.target.value)} className="mt-2 block w-full rounded-2xl border-slate-200 bg-slate-50 py-3 px-3 text-sm" />
                 </label>
                 <label className="block">
                   <span className="text-sm font-semibold text-slate-900 ml-1">Date of use</span>
-                  <input type="date" value={useDate} onChange={e => setUseDate(e.target.value)} className="mt-2 block w-full rounded-2xl border-slate-200 bg-slate-50 py-3 px-3 text-sm" />
+                  <input type="datetime-local" value={useDate} onChange={e => setUseDate(e.target.value)} className="mt-2 block w-full rounded-2xl border-slate-200 bg-slate-50 py-3 px-3 text-sm" />
                 </label>
               </div>
             </div>
@@ -80,6 +90,7 @@ const DecayCalculator: React.FC = () => {
 
         <div className="lg:col-span-7 space-y-6">
           <Card title="On the date of use" className="bg-slate-50">
+            {!datesValid ? <p className="text-sm text-slate-500">Enter both dates.</p> : (
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -100,17 +111,18 @@ const DecayCalculator: React.FC = () => {
                 A protocol written for 1 µL of fresh {iso.name} now needs {scale.toFixed(2)} µL for the same activity.
               </p>
               <p className="text-xs font-mono text-slate-500 bg-white p-4 rounded-xl border border-slate-100">
-                A = {safeNum(a0)} × 2^(−{elapsed.toFixed(2)} d / {tHalf.toFixed(3)} d)
+                A = {safeNum(a0)} × 2^(−{elapsed.toFixed(4)} d / {tHalf.toFixed(4)} d)
               </p>
             </div>
+            )}
           </Card>
 
           <Card title="How long will it last?">
             <Input label="Activity you need" value={needed} onChange={e => setNeeded(num(e.target.value))} unit={unit} />
             <p className="text-sm text-slate-700 mt-4">
-              {lastUsable > 0
+              {!datesValid ? 'Enter a reference date.' : lastUsable > 0
                 ? <>Falls to {safeNum(needed)} {unit} after <span className="font-bold text-lime-700">{span(lastUsable)}</span> — around{' '}
-                    {new Date(new Date(refDate + 'T00:00:00').getTime() + lastUsable * 86400000).toLocaleDateString()}.</>
+                    {new Date(refTime.getTime() + lastUsable * 86400000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.</>
                 : 'The reference activity is already at or below what you need.'}
             </p>
             <div className="flex items-start text-xs text-slate-500 leading-relaxed mt-4">

@@ -243,7 +243,8 @@ const RestrictionFinder: React.FC = () => {
                                                >{site.strand === 'top' ? '+' : '−'}</span>
                                            )}
                                        </td>
-                                       <td className="px-3 py-2 font-mono text-pink-500 font-bold">{site.cut}</td>
+                                       {/* On a circle, cut 0 lies between the last and first base: show it as the length. */}
+                                       <td className="px-3 py-2 font-mono text-pink-500 font-bold">{isCircular && site.cut === 0 ? seqLength : site.cut}</td>
                                        <td className="px-3 py-2 font-mono text-xs text-slate-400">{site.enzyme.site}</td>
                                        <td className="px-3 py-2 text-xs text-slate-500 leading-tight">{overhangLabel(site.overhang)}</td>
                                    </tr>

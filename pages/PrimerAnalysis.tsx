@@ -1,10 +1,10 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { Dna, Printer, AlertCircle, Thermometer, FlaskConical, CheckCircle, XCircle, RefreshCw, ArrowRight, ArrowLeft } from 'lucide-react';
 import { PageHeader, Card, Button, Input } from '../components/UI';
 import { safeNum } from '../utils';
 import { cleanSequence, reverseComplement } from '../lib/sequence';
 import {
-    calculatePrimerProps, annealingTemp, effectiveMonovalent,
+    calculatePrimerProps, annealingTemp, effectiveMonovalent, taqSalt,
     DEFAULT_SALT, type PrimerResult, type SaltConditions, type Polymerase,
 } from '../lib/tm';
 import { selfDimer, crossDimer, hairpin, structurePenalty, worstSeverity, type Structure } from '../lib/dimer';
@@ -50,7 +50,8 @@ const designPrimers = (
     const reverseCandidates: CandidatePrimer[] = [];
 
     // Loose scan
-    for (let i = 0; i < len - config.minProd; i++) {
+    // A forward primer can start as late as len − minProd and still leave room for the product.
+    for (let i = 0; i <= len - config.minProd; i++) {
         for (let l = config.minLen; l <= config.maxLen; l++) {
             if (i + l > len) break;
             const sub = seq.substring(i, i + l);
@@ -61,7 +62,7 @@ const designPrimers = (
         }
     }
 
-    for (let i = config.minProd; i < len; i++) {
+    for (let i = config.minProd - 1; i < len; i++) {
         for (let l = config.minLen; l <= config.maxLen; l++) {
             if (i - l < 0) continue;
             const start = i - l + 1;
@@ -85,7 +86,8 @@ const designPrimers = (
 
     for (const f of topFwd) {
         for (const r of topRev) {
-            if (r.end <= f.start) continue;
+            // The primers must not overlap: the reverse one starts after the forward one ends.
+            if (r.start <= f.end) continue;
             const pSize = r.end - f.start + 1;
             if (pSize < config.minProd || pSize > config.maxProd) continue;
             // Strict check
@@ -148,6 +150,7 @@ const PrimerAnalysis: React.FC = () => {
     const [isDesigning, setIsDesigning] = useState(false);
     const [hasSearched, setHasSearched] = useState(false);
     const [selectedPairId, setSelectedPairId] = useState<string | null>(null);
+    const designRun = useRef(0);
 
     // Shared Config
     const [polymerase, setPolymerase] = useState<Polymerase>('q5');
@@ -175,22 +178,44 @@ const PrimerAnalysis: React.FC = () => {
         }
         return out;
     }, [fwd, rev]);
+    // The Taq rule is applied to a Tm without the Mg²⁺ term (see annealingTemp); shown
+    // beside the result so the working can be checked.
+    const taqTm = useMemo(() => {
+        if (polymerase !== 'taq' || !fwd.isValid || !rev.isValid) return null;
+        const f = calculatePrimerProps(fwdInput, primerConc, taqSalt(salt));
+        const r = calculatePrimerProps(revInput, primerConc, taqSalt(salt));
+        return f.isValid && r.isValid ? { f, r } : null;
+    }, [polymerase, fwd, rev, fwdInput, revInput, primerConc, salt]);
     const analysisTa = useMemo(() => {
         if (!fwd.isValid || !rev.isValid) return null;
-        return annealingTemp(polymerase, fwd, rev);
-    }, [fwd, rev, polymerase]);
+        if (polymerase !== 'taq') return annealingTemp(polymerase, fwd, rev);
+        return taqTm ? annealingTemp('taq', taqTm.f, taqTm.r) : null;
+    }, [fwd, rev, polymerase, taqTm]);
 
     const handleDesign = useCallback(async () => {
         if (!templateInput) return;
         setIsDesigning(true);
         setHasSearched(true);
         setDesignResults([]);
+        const run = ++designRun.current;
         setTimeout(() => {
             const pairs = designPrimers(templateInput, designConfig, primerConc, salt);
+            // Inputs changed while this ran: its results belong to the old inputs.
+            if (run !== designRun.current) return;
             setDesignResults(pairs);
             if (pairs.length > 0) setSelectedPairId(pairs[0].id);
             setIsDesigning(false);
         }, 50);
+    }, [templateInput, designConfig, primerConc, salt]);
+
+    // Results belong to the inputs they were computed from. Clear them when any of those
+    // change, so the listed Tm values never sit beside different conditions or a new template.
+    useEffect(() => {
+        designRun.current++;
+        setIsDesigning(false);
+        setDesignResults([]);
+        setSelectedPairId(null);
+        setHasSearched(false);
     }, [templateInput, designConfig, primerConc, salt]);
 
     const selectedPair = designResults.find(p => p.id === selectedPairId);
@@ -380,10 +405,10 @@ const PrimerAnalysis: React.FC = () => {
                         </div>
                         <p className="text-xs text-slate-500 ml-1">
                             Annealing rule: {polymerase === 'q5'
-                                ? 'Ta = Tm + 3°C (max 72°C)'
+                                ? 'Ta = Tm + 3°C (max 72°C), on the Tm in your buffer'
                                 : polymerase === 'phusion'
-                                    ? 'Ta = Tm + 3°C for primers > 20 nt, else Tm (max 72°C)'
-                                    : 'Ta = Tm − 5°C'}
+                                    ? 'Thermo’s rule (lower Tm, +3°C above 20 nt) only holds for Tm from Thermo’s own calculator, which this app does not reproduce'
+                                    : 'Ta = Tm − 5°C (max 68°C), on the Tm without Mg²⁺, as NEB’s calculator computes it'}
                             {' '}— applied to the lower-Tm primer.
                         </p>
                     </div>
@@ -470,15 +495,30 @@ const PrimerAnalysis: React.FC = () => {
                 {/* Result Side */}
                 <div className="space-y-6">
                     <Card title="Thermodynamics" className="h-full bg-slate-50/50">
-                        {fwd.isValid && rev.isValid && analysisTa !== null ? (
+                        {fwd.isValid && rev.isValid && polymerase === 'phusion' && (
+                            <p className="text-sm text-slate-600 bg-white p-4 rounded-2xl border border-slate-200 mb-6">
+                                No annealing temperature for Phusion. Thermo's rule is calibrated against its own
+                                Tm calculator (a modified Breslauer method at 50 mM salt); applied to the SantaLucia Tm
+                                below it comes out 4–8 °C too low. Use Thermo's or NEB's Tm calculator for Phusion.
+                            </p>
+                        )}
+                        {fwd.isValid && rev.isValid ? (
                             <div className="space-y-6">
+                                {analysisTa !== null && (
                                 <div className="flex items-center justify-between bg-white p-6 rounded-2xl border border-slate-200">
                                     <div>
                                         <div className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Recommended annealing temp</div>
                                         <div className="text-4xl font-bold text-slate-900">{analysisTa} °C</div>
+                                        {taqTm && (
+                                            <div className="text-xs text-slate-500 mt-1">
+                                                Tm without Mg²⁺: {taqTm.f.tmNN.toFixed(1)} / {taqTm.r.tmNN.toFixed(1)} °C;
+                                                {' '}{Math.min(taqTm.f.tmNN, taqTm.r.tmNN).toFixed(1)} − 5{analysisTa === 68 ? ', capped at 68' : ''}
+                                            </div>
+                                        )}
                                     </div>
                                     <Thermometer size={32} className="text-emerald-500" />
                                 </div>
+                                )}
 
                                 <div className="space-y-3">
                                     <div className="flex justify-between items-center text-sm p-3 bg-white rounded-xl border border-slate-100">

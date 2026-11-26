@@ -11,8 +11,21 @@ const duration = (h: number) => {
   const total = Math.round(h * 60);
   return total < 60 ? `${total} min` : `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')} min`;
 };
-const clockIn = (h: number) =>
-  new Date(Date.now() + h * 3600 * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const clockIn = (h: number) => {
+  const now = new Date();
+  const then = new Date(now.getTime() + h * 3600 * 1000);
+  const time = then.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  // Calendar days between today and then, in local time, so a wait past midnight says so.
+  const days = Math.round(
+    (new Date(then.getFullYear(), then.getMonth(), then.getDate()).getTime() -
+      new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000,
+  );
+  if (days === 0) return time;
+  const date = then.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+  return `${time} ${days === 1 ? 'tomorrow' : `+${days} days`} (${date})`;
+};
+
+const fmtMl = (ml: number) => (ml < 1 ? `${(ml * 1000).toFixed(0)} µL` : `${ml.toFixed(2)} mL`);
 
 const GrowthCalculator: React.FC = () => {
   const [od1, setOd1] = useState<number | ''>(0.1);
@@ -38,6 +51,7 @@ const GrowthCalculator: React.FC = () => {
 
   const tdHours = safeNum(tdMin) / 60;
   const wait = hoursToReach(safeNum(odNow), safeNum(odTarget), tdHours);
+  const waitInputsValid = [safeNum(odNow), safeNum(odTarget), tdHours].every(x => Number.isFinite(x) && x > 0);
   const plan = backDilution(safeNum(overnight), safeNum(odTarget), safeNum(readyIn), tdHours);
   const inoculumMl = plan.dilutionFactor > 0 ? safeNum(cultureMl) / plan.dilutionFactor : 0;
 
@@ -93,7 +107,9 @@ const GrowthCalculator: React.FC = () => {
             </div>
             <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 flex items-center">
               <Clock className="h-5 w-5 text-emerald-500 mr-3 flex-shrink-0" />
-              {wait > 0 ? (
+              {!waitInputsValid ? (
+                <p className="text-sm text-slate-400">Enter the current OD, the target OD and a doubling time.</p>
+              ) : wait > 0 ? (
                 <p className="text-sm text-emerald-900">
                   About <span className="font-bold text-lg text-emerald-700">{duration(wait)}</span> — come back around <span className="font-bold">{clockIn(wait)}</span>
                 </p>
@@ -113,11 +129,13 @@ const GrowthCalculator: React.FC = () => {
               <Input label="Culture" value={cultureMl} onChange={e => setCultureMl(num(e.target.value))} unit="mL" />
             </div>
             <p className="text-xs text-slate-500">Uses the target OD and doubling time from the card above.</p>
-            {plan.feasible ? (
+            {!(safeNum(overnight) > 0 && safeNum(odTarget) > 0 && safeNum(readyIn) > 0 && tdHours > 0 && safeNum(cultureMl) > 0) ? (
+              <p className="text-sm text-slate-500">Enter the overnight OD, ready-in time and culture volume.</p>
+            ) : plan.feasible ? (
               <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
                 <p className="text-sm text-emerald-900">
                   Dilute <span className="font-bold text-lg text-emerald-700">1 : {plan.dilutionFactor.toFixed(0)}</span> —{' '}
-                  {inoculumMl < 1 ? `${(inoculumMl * 1000).toFixed(0)} µL` : `${inoculumMl.toFixed(2)} mL`} of overnight into {safeNum(cultureMl)} mL
+                  {fmtMl(inoculumMl)} of overnight + {fmtMl(safeNum(cultureMl) - inoculumMl)} medium = {safeNum(cultureMl)} mL total
                 </p>
                 <p className="text-xs text-emerald-700 mt-1">Start at OD {plan.startOD.toFixed(3)}</p>
               </div>
