@@ -244,7 +244,7 @@ const LabTimer: React.FC = () => {
         <div className="space-y-6">
             <PageHeader 
                 title="Lab Timer" 
-                description="Precision timing tools for experiments. Drift-free tracking with system timestamp sync."
+                description="Stopwatch with laps, countdown, and work/rest interval timer."
             />
 
             <div className="flex justify-center mb-8">
@@ -257,10 +257,10 @@ const LabTimer: React.FC = () => {
                         <button
                             key={m.id}
                             onClick={() => setMode(m.id as Mode)}
-                            className={`px-6 py-3 rounded-xl text-sm font-bold transition-all flex items-center space-x-2
+                            className={`px-6 py-3 rounded-xl text-sm font-bold transition-colors flex items-center space-x-2
                                 ${mode === m.id 
-                                    ? 'bg-white text-cyan-600 shadow-sm scale-100 ring-1 ring-black/5' 
-                                    : 'text-slate-500 hover:text-slate-700 scale-95 hover:scale-100'
+                                    ? 'bg-white text-cyan-600 shadow-sm ring-1 ring-black/5' 
+                                    : 'text-slate-500 hover:text-slate-700'
                                 }`}
                         >
                             <m.icon size={16} />
@@ -291,9 +291,7 @@ const StopwatchView: React.FC = () => {
     };
 
     return (
-        <Card className="text-center py-10 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-cyan-400 to-blue-500" />
-            
+        <Card className="text-center py-10">
             {/* Display */}
             <div className="mb-10 font-mono text-slate-900 tracking-tighter">
                 <span className="text-8xl font-bold">{time.text}</span>
@@ -303,7 +301,7 @@ const StopwatchView: React.FC = () => {
             {/* Controls */}
             <div className="flex justify-center space-x-4 mb-8">
                 {!isRunning ? (
-                    <Button onClick={start} size="lg" className="w-32 bg-cyan-500 hover:bg-cyan-600 shadow-cyan-500/30 text-white" icon={<Play size={20} fill="currentColor"/>}>
+                    <Button onClick={start} size="lg" className="w-32 bg-cyan-500 hover:bg-cyan-600 text-white" icon={<Play size={20} fill="currentColor"/>}>
                         Start
                     </Button>
                 ) : (
@@ -323,9 +321,9 @@ const StopwatchView: React.FC = () => {
 
             {/* Laps */}
             {laps.length > 0 && (
-                <div className="max-w-md mx-auto animate-fadeIn text-left">
+                <div className="max-w-md mx-auto text-left">
                     <div className="flex justify-between items-center mb-2 px-2">
-                        <h4 className="font-bold text-slate-400 text-xs uppercase tracking-wider">Recorded Laps</h4>
+                        <h4 className="font-bold text-slate-400 text-xs uppercase tracking-wider">Laps</h4>
                         <button onClick={exportLaps} className="text-cyan-600 hover:text-cyan-700 text-xs font-bold flex items-center">
                             <Download size={12} className="mr-1"/> CSV
                         </button>
@@ -369,21 +367,21 @@ const CountdownView: React.FC = () => {
     return (
         <Card className="text-center py-10">
              {/* Display */}
-             <div className={`mb-10 font-mono tracking-tighter transition-colors duration-300 ${isComplete ? 'text-emerald-500 animate-pulse' : 'text-slate-900'}`}>
+             <div className={`mb-10 font-mono tracking-tighter transition-colors duration-300 ${isComplete ? 'text-emerald-600' : 'text-slate-900'}`}>
                 <span className="text-8xl font-bold">{time.text}</span>
             </div>
 
             {/* Status Message */}
             {isComplete && (
-                <div className="mb-6 inline-flex items-center px-4 py-2 bg-emerald-100 text-emerald-800 rounded-full font-bold text-sm animate-bounce">
-                    Timer Complete!
+                <div className="mb-6 inline-flex items-center px-4 py-2 bg-emerald-100 text-emerald-800 rounded-full font-bold text-sm">
+                    Time is up
                 </div>
             )}
 
             {/* Controls */}
             <div className="flex justify-center space-x-4 mb-10">
                 {!isRunning ? (
-                    <Button onClick={start} disabled={timeLeft <= 0} size="lg" className="w-32 bg-cyan-500 hover:bg-cyan-600 shadow-cyan-500/30 text-white" icon={<Play size={20} fill="currentColor"/>}>
+                    <Button onClick={start} disabled={timeLeft <= 0} size="lg" className="w-32 bg-cyan-500 hover:bg-cyan-600 text-white" icon={<Play size={20} fill="currentColor"/>}>
                         {timeLeft < 100 && !isComplete ? 'Resume' : 'Start'}
                     </Button>
                 ) : (
@@ -398,7 +396,7 @@ const CountdownView: React.FC = () => {
 
             {/* Setup */}
             <div className="max-w-xs mx-auto pt-8 border-t border-slate-100">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 block">Set Duration</label>
+                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 block">Duration</label>
                 <div className="flex items-center space-x-2">
                     <div className="relative flex-1">
                         <Input 
@@ -486,7 +484,7 @@ const IntervalView: React.FC = () => {
                 </div>
 
                 {/* Configuration Side */}
-                <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
                     <h3 className="font-bold text-slate-900 mb-6 flex items-center">
                         <SettingsIcon className="mr-2 text-slate-400" size={18} />
                         Configuration
@@ -494,7 +492,7 @@ const IntervalView: React.FC = () => {
 
                     <div className="space-y-6">
                         <div>
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Work Duration</label>
+                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Work duration</label>
                             <div className="flex items-center space-x-3">
                                 <button onClick={() => setWorkSec(Math.max(5, workSec - 5))} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-cyan-700 bg-cyan-50 py-2 rounded-xl">{workSec}s</div>
@@ -503,7 +501,7 @@ const IntervalView: React.FC = () => {
                         </div>
 
                         <div>
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Rest Duration</label>
+                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Rest duration</label>
                             <div className="flex items-center space-x-3">
                                 <button onClick={() => setRestSec(Math.max(0, restSec - 5))} className="p-2 rounded-full bg-white border hover:bg-slate-50"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-orange-700 bg-orange-50 py-2 rounded-xl">{restSec}s</div>

@@ -142,7 +142,7 @@ const TOOLS: Tool[] = [
   {
     id: 'dilution',
     title: 'Dilution Calculator',
-    description: 'Essential C1V1 = C2V2 calc',
+    description: 'C1V1 = C2V2',
     path: '/dilution',
     icon: DilutionIcon,
     art: DilutionArt,
@@ -281,8 +281,8 @@ const TOOLS: Tool[] = [
   },
   {
     id: 'protocols',
-    title: 'Protocol Engine',
-    description: 'Dynamic step generation',
+    title: 'Protocols',
+    description: 'PCR master mix & lysis buffer, scaled',
     path: '/protocols',
     icon: ProtocolsIcon,
     art: ProtocolsArt,
@@ -436,13 +436,10 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="space-y-10">
-      
-      {/* 1. HERO AD BANNER */}
-
       {/* Hero Section */}
       <div className="text-center max-w-3xl mx-auto pt-2 pb-4">
         <div className="flex justify-center mb-6">
-            <BrandMark className="h-24 w-24 hover:scale-105 transition-transform duration-500" />
+            <BrandMark className="h-24 w-24" />
         </div>
 
         <h1 className="text-5xl md:text-7xl font-bold text-slate-900 tracking-tight mb-6 leading-tight">
@@ -453,7 +450,7 @@ const Dashboard: React.FC = () => {
           shows the equation it used, and the whole thing runs in your browser, offline.
         </p>
         
-        {/* Search Bar Visual */}
+        {/* Search (filters live as you type) */}
         <div className="relative max-w-xl mx-auto mb-8">
            <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
               <Search className="h-5 w-5 text-slate-400" />
@@ -462,25 +459,21 @@ const Dashboard: React.FC = () => {
              type="text"
              value={searchTerm}
              onChange={handleSearchChange}
-             className="block w-full rounded-full border border-slate-200 bg-white py-4 pl-14 pr-16 text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 shadow-[0_4px_20px_rgb(0,0,0,0.04)] text-lg transition-all"
-             placeholder="What would you like to calculate?"
+             className="block w-full rounded-full border border-slate-200 bg-white py-4 pl-14 pr-6 text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-lg transition-colors"
+             placeholder="Search tools"
+             aria-label="Search tools"
            />
-           <div className="absolute inset-y-0 right-2 flex items-center">
-              <button className="bg-pink-500 hover:bg-pink-600 text-white rounded-full p-2.5 transition-colors shadow-lg shadow-pink-500/30">
-                 <Search className="h-5 w-5" />
-              </button>
-           </div>
         </div>
 
-        {/* Tags */}
+        {/* Quick searches — each term matches at least one tool's title, description or keywords */}
         <div className="flex flex-wrap justify-center gap-3 text-sm font-medium text-slate-600">
-           <span className="text-slate-400">Popular:</span>
+           <span className="text-slate-400">Try:</span>
            {[
              { label: 'Molarity', term: 'Molarity' },
-             { label: 'PCR Setup', term: 'PCR' },
-             { label: 'Dilutions', term: 'Dilution' },
+             { label: 'PCR', term: 'PCR' },
+             { label: 'Dilution', term: 'Dilution' },
              { label: 'Buffers', term: 'Buffer' },
-             { label: 'Fix Mistake', term: 'mistake' }
+             { label: 'Fix a mistake', term: 'mistake' }
            ].map((tag) => (
              <button 
                key={tag.label}
@@ -493,19 +486,11 @@ const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. MIDDLE AD BANNER */}
-
       {/* Tools Grid */}
       <div>
-        <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-bold text-slate-900">
-              {searchTerm ? `Results for "${searchTerm}"` : 'Featured Tools'}
-            </h2>
-            <div className="flex space-x-2">
-               <button className="px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors">New & Noteworthy</button>
-               <button className="px-3 py-2 text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors">Most Popular</button>
-            </div>
-        </div>
+        <h2 className="text-lg font-bold text-slate-900 mb-6">
+          {searchTerm ? `Results for "${searchTerm}"` : 'All tools'}
+        </h2>
 
         {filteredTools.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -513,13 +498,13 @@ const Dashboard: React.FC = () => {
               const colors = COLOR_MAP[tool.color as keyof typeof COLOR_MAP];
               return (
                 <Link key={tool.id} to={tool.path} className="group block">
-                  <div className="bg-white rounded-[32px] overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300">
+                  <div className="bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-slate-300 transition-colors">
                       <div className={`aspect-[4/3] ${colors.bg} relative p-8 flex items-center justify-center ${colors.hoverBg} transition-colors`}>
-                          <div className="absolute top-6 right-6 bg-white/60 backdrop-blur-sm p-2 rounded-xl">
+                          <div className="absolute top-6 right-6 bg-white p-2 rounded-xl">
                               <tool.icon className={`h-6 w-6 ${colors.iconText}`} />
                           </div>
                           <div className="text-center">
-                              <div className="bg-white h-24 w-24 rounded-3xl shadow-lg flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 overflow-hidden">
+                              <div className="bg-white h-24 w-24 rounded-2xl border border-slate-200 flex items-center justify-center mx-auto mb-4 overflow-hidden">
                                   {tool.image ? (
                                       <img src={tool.image} alt={tool.title} className="h-16 w-16 object-contain" />
                                   ) : (
@@ -542,29 +527,20 @@ const Dashboard: React.FC = () => {
             })}
           </div>
         ) : (
-          <div className="text-center py-20 bg-slate-50 rounded-[32px] border border-dashed border-slate-300">
+          <div className="text-center py-20 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
             <Search className="h-12 w-12 text-slate-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-slate-900">No tools found</h3>
-            <p className="text-slate-500 mt-2">Try searching for 'molarity', 'dilution', or 'protocols'</p>
+            <p className="text-slate-500 mt-2">Try 'molarity', 'dilution' or 'protocol'.</p>
             <button 
               onClick={handleClear}
               className="mt-6 px-6 py-2 bg-white border border-slate-300 rounded-full text-slate-700 font-medium hover:bg-slate-50 transition-colors"
             >
-              Clear Search
+              Clear search
             </button>
           </div>
         )}
       </div>
 
-      {/* 3. FOOTER AD BANNER */}
-      
-      {/* Offline Badge */}
-      <div className="flex justify-center pb-8 pt-4">
-        <div className="inline-flex items-center px-4 py-2 rounded-full bg-slate-50 border border-slate-100 text-xs font-medium text-slate-400">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 mr-2"></div>
-            Offline Capable • v1.0.0
-        </div>
-      </div>
     </div>
   );
 };
