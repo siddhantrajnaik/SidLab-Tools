@@ -40,7 +40,8 @@ export default defineConfig({
       workbox: {
         // The plugin already precaches manifest.webmanifest and the icons declared in it,
         // so those are deliberately not globbed here — only the assets it does not add.
-        globPatterns: ['**/*.{js,css,html}', 'favicon.svg', 'apple-touch-icon.png'],
+        // The home-page photos (about 460 KB) are precached so the tool list works offline.
+        globPatterns: ['**/*.{js,css,html}', 'favicon.svg', 'apple-touch-icon.png', 'tools/*.webp'],
         // The app uses HashRouter, so every route is served by index.html.
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,

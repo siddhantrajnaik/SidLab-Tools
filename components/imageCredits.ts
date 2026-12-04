@@ -1,0 +1,263 @@
+// Photos on the home-page cards, from Wikimedia Commons. Each is used under the licence
+// shown, cropped to 16:10 and resized. Generated from the Commons API's extmetadata for each
+// file; check the source page before changing an entry.
+export interface ImageCredit { id: string; file: string; author: string; license: string; licenseUrl: string; source: string }
+
+export const IMAGE_CREDITS: ImageCredit[] = [
+  {
+    "id": "molarity",
+    "file": "Brand volumetric flask 100ml.jpg",
+    "author": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brand_volumetric_flask_100ml.jpg"
+  },
+  {
+    "id": "dilution",
+    "file": "Pipette gallery.jpg",
+    "author": "Squidonius and Belias",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pipette_gallery.jpg"
+  },
+  {
+    "id": "percent",
+    "file": "Measuring density.jpg",
+    "author": "Giovanna Canu, Francesca Cirisano, Sofia Gambaro, CNR-ICMATE",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Measuring_density.jpg"
+  },
+  {
+    "id": "molweight",
+    "file": "1-Undecanol molecular model.jpg",
+    "author": "RandomKatze",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:1-Undecanol_molecular_model.jpg"
+  },
+  {
+    "id": "buffers",
+    "file": "Laboratory bottle of calcium chloride dihydrate (CaCl2·2H2O).jpg",
+    "author": "NENUCS",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_bottle_of_calcium_chloride_dihydrate_(CaCl2%C2%B72H2O).jpg"
+  },
+  {
+    "id": "ph",
+    "file": "PH-Meter METTLER TOLEDO FiveEasy.jpg",
+    "author": "OER CampLev",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:PH-Meter_METTLER_TOLEDO_FiveEasy.jpg"
+  },
+  {
+    "id": "antibiotics",
+    "file": "Antibiotic sensitivity test.jpg",
+    "author": "Dr Graham Beards",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Antibiotic_sensitivity_test.jpg"
+  },
+  {
+    "id": "oops",
+    "file": "Lab Notebook.jpg",
+    "author": "Katherine Stember",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lab_Notebook.jpg"
+  },
+  {
+    "id": "primers",
+    "file": "PCR tubes.png",
+    "author": "Madprime",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:PCR_tubes.png"
+  },
+  {
+    "id": "qpcr",
+    "file": "QPCR Machine (NIH BioArt 426).png",
+    "author": "Ryan Kissinger, NIAID",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:QPCR_Machine_(NIH_BioArt_426).png"
+  },
+  {
+    "id": "nucleic",
+    "file": "Nanodrop ND1000 spectrophotometer.jpg",
+    "author": "Nadina Wiórkiewicz",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nanodrop_ND1000_spectrophotometer.jpg"
+  },
+  {
+    "id": "oligo",
+    "file": "Microcentrifuge tube in hand.jpg",
+    "author": "J.N. Eskra",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Microcentrifuge_tube_in_hand.jpg"
+  },
+  {
+    "id": "copynumber",
+    "file": "723604.fig.001.jpg",
+    "author": "Angel Angelov, Jörn Voss, Wolfgang Liebl",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:723604.fig.001.jpg"
+  },
+  {
+    "id": "ligation",
+    "file": "3w5o DNA-ligase rib.png",
+    "author": "Dcrjsr",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:3w5o_DNA-ligase_rib.png"
+  },
+  {
+    "id": "restriction",
+    "file": "Restriction enzyme Eco RI.JPG",
+    "author": "Tinastella",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Restriction_enzyme_Eco_RI.JPG"
+  },
+  {
+    "id": "seqtools",
+    "file": "DNA sequencing interferogram.png",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:DNA_sequencing_interferogram.png"
+  },
+  {
+    "id": "fasta",
+    "file": "DNA sequence.jpg",
+    "author": "MIKI Yoshihito",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:DNA_sequence.jpg"
+  },
+  {
+    "id": "protein",
+    "file": "Cuvette with penny.jpg",
+    "author": "Jeffrey M. Vinocur",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Cuvette_with_penny.jpg"
+  },
+  {
+    "id": "proteinprops",
+    "file": "RIOX1 Human Protein Structure.png",
+    "author": "Unknown author",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:RIOX1_Human_Protein_Structure.png"
+  },
+  {
+    "id": "sds",
+    "file": "Stain for SDS-PAGE gel.jpg",
+    "author": "Andra Mihali",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Stain_for_SDS-PAGE_gel.jpg"
+  },
+  {
+    "id": "agarose",
+    "file": "Agarose gel electrophoresis in UV light.jpg",
+    "author": "YTEDG72.k",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Agarose_gel_electrophoresis_in_UV_light.jpg"
+  },
+  {
+    "id": "cellcount",
+    "file": "Hemocytometer.jpg",
+    "author": "Todd",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hemocytometer.jpg"
+  },
+  {
+    "id": "seeding",
+    "file": "Line of culture flask (385575936).jpg",
+    "author": "Jean-Etienne Minh-Duy Poirrier",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Line_of_culture_flask_(385575936).jpg"
+  },
+  {
+    "id": "transformation",
+    "file": "CSIRO ScienceImage 3567 Examining an agar dish for bacterial colonies as part of the bioremediation project.jpg",
+    "author": "David McClenaghan, CSIRO",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_3567_Examining_an_agar_dish_for_bacterial_colonies_as_part_of_the_bioremediation_project.jpg"
+  },
+  {
+    "id": "kinetics",
+    "file": "Enzyme-substrate complex.png",
+    "author": "OpenStax College; derivative by Khan Academy",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Enzyme-substrate_complex.png"
+  },
+  {
+    "id": "log",
+    "file": "Slide Rule-Karoly Szabo.jpg",
+    "author": "Tamas Szabo",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide_Rule-Karoly_Szabo.jpg"
+  },
+  {
+    "id": "decay",
+    "file": "Radioactive-decay.png",
+    "author": "Svjo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Radioactive-decay.png"
+  },
+  {
+    "id": "centrifuge",
+    "file": "Rotor for microtubes of an Eppendorf Centrifuge 5430.jpg",
+    "author": "Karbohut",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rotor_for_microtubes_of_an_Eppendorf_Centrifuge_5430.jpg"
+  },
+  {
+    "id": "timer",
+    "file": "Adeza timer.JPG",
+    "author": "Bobjgalindo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Adeza_timer.JPG"
+  },
+  {
+    "id": "protocols",
+    "file": "Laboratory bench.jpg",
+    "author": "Cjp24",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_bench.jpg"
+  },
+  {
+    "id": "ai-image",
+    "file": "Illustration Punica granatum2.jpg",
+    "author": "Unknown author",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Illustration_Punica_granatum2.jpg"
+  },
+  {
+    "id": "growth",
+    "file": "Bacterial culture.jpg",
+    "author": "Joydeep",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bacterial_culture.jpg"
+  }
+];

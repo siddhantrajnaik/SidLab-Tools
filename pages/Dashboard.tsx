@@ -3,6 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { DilutionArt, MolarityArt, PercentArt, PhArt, ProteinArt, ProtocolsArt, OopsArt, PrimerArt, GelArt, CellArt, LogArt, TimerArt, FastaArt, ScissorsArt, IllustratorArt, CentrifugeArt, NucleicArt, LigationArt, SeqArt, MolWeightArt, ProteinPropsArt, BufferArt, QpcrArt, SeedingArt, OligoArt, AntibioticArt, GrowthArt, AgaroseArt, CopyNumberArt, DecayArt, TransformationArt, KineticsArt } from '../components/ToolArt';
 import type { ArtProps } from '../components/ToolArt';
+import { IMAGE_CREDITS } from '../components/imageCredits';
+
+// Tools with a photo in public/tools/<id>.webp (credited on the Image credits page).
+const PHOTO = new Set(IMAGE_CREDITS.map(c => c.id));
 
 interface Tool {
   id: string;
@@ -10,7 +14,6 @@ interface Tool {
   description: string;
   path: string;
   art: React.FC<ArtProps>;            // full-colour illustration shown on the card
-  image?: string;                     // optional override: path to a bitmap in /public
   color: 'blue' | 'emerald' | 'purple' | 'pink' | 'indigo' | 'orange' | 'red' | 'cyan' | 'teal' | 'lime' | 'violet' | 'slate';
   keywords: string[];
 }
@@ -418,19 +421,23 @@ const Dashboard: React.FC = () => {
     tools: g.ids.map(id => filteredTools.find(t => t.id === id)).filter((t): t is Tool => !!t),
   })).filter(g => g.tools.length > 0);
 
+  // Photo on top; the drawn artwork stands in for any tool without a photo.
   const card = (tool: Tool) => {
     const colors = COLOR_MAP[tool.color as keyof typeof COLOR_MAP];
     return (
       <Link key={tool.id} to={tool.path}
-        className="group flex items-center gap-4 p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-400 transition-colors">
-        <div className={`h-12 w-12 shrink-0 rounded-lg ${colors.bg} flex items-center justify-center`}>
-          {tool.image
-            ? <img src={tool.image} alt="" className="h-8 w-8 object-contain" />
-            : <tool.art {...ART_PALETTE[tool.color]} className="h-8 w-8" />}
-        </div>
-        <div className="min-w-0">
+        className="group block rounded-xl border border-slate-200 bg-white overflow-hidden hover:border-slate-400 transition-colors">
+        {PHOTO.has(tool.id) ? (
+          <img src={`tools/${tool.id}.webp`} alt="" loading="lazy" width={480} height={300}
+            className="w-full aspect-[16/10] object-cover bg-slate-100" />
+        ) : (
+          <div className={`w-full aspect-[16/10] ${colors.bg} flex items-center justify-center`}>
+            <tool.art {...ART_PALETTE[tool.color]} className="h-16 w-16" />
+          </div>
+        )}
+        <div className="p-3">
           <h3 className="font-semibold text-slate-900 group-hover:underline">{tool.title}</h3>
-          <p className="text-sm text-slate-500 truncate">{tool.description}</p>
+          <p className="text-sm text-slate-500 line-clamp-2">{tool.description}</p>
         </div>
       </Link>
     );
@@ -466,7 +473,7 @@ const Dashboard: React.FC = () => {
         groups.map(g => (
           <section key={g.title}>
             <h2 className="text-sm font-semibold text-slate-900 mb-3">{g.title}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {g.tools.map(card)}
             </div>
           </section>

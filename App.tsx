@@ -16,6 +16,7 @@ import Logarithm from './pages/Logarithm';
 import LabTimer from './pages/LabTimer';
 import FastaCleaner from './pages/FastaCleaner';
 import RestrictionFinder from './pages/RestrictionFinder';
+import ImageCredits from './pages/ImageCredits';
 import CookiesPolicy from './pages/CookiesPolicy';
 import AiIllustrator from './pages/AiIllustrator';
 import Centrifuge from './pages/Centrifuge';
@@ -71,6 +72,7 @@ const App: React.FC = () => {
           <Route path="/fasta" element={<FastaCleaner />} />
           <Route path="/restriction" element={<RestrictionFinder />} />
           <Route path="/cookies" element={<CookiesPolicy />} />
+          <Route path="/credits" element={<ImageCredits />} />
           <Route path="/ai-image" element={<AiIllustrator />} />
           <Route path="/centrifuge" element={<Centrifuge />} />
           <Route path="/nucleic" element={<NucleicAcid />} />

@@ -170,6 +170,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 </div>
 
                 <div className="flex space-x-6 text-sm font-medium text-slate-500 items-center">
+                    <NavLink to="/credits" className="hover:text-slate-900">Image credits</NavLink>
                     <NavLink to="/cookies" className="hover:text-slate-900">Cookies</NavLink>
                 </div>
             </div>
