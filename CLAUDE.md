@@ -130,7 +130,7 @@ precaches those itself; globbing them too produced 16 precache entries for 10 fi
 - Calculators show their equation and inputs alongside the result — the working is part
   of the output, so a user can check it.
 - Tool card artwork lives in `ToolArt.tsx`, drawn to read at 64 px with colours passed in
-  as props. Small corner icons come from `ScienceIcons.tsx` or lucide.
+  as props, and shown small beside each tool on the home page, grouped by bench task.
 - Never let CSS `uppercase` touch a unit or a Greek symbol. µ uppercases to Greek capital
   Mu, which renders as "M": a "Copies/µL" header displayed as "COPIES/ML", a thousandfold
   misreading. μ, ε and Cq suffer the same way. Wrap them in `<span className="normal-case">`.

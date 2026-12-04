@@ -62,7 +62,7 @@ const CellCount: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Hemocytometer counter" 
+        title="Cell count" 
         description="Cell concentration, viability and yield from Neubauer chamber counts."
         action={
              <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>

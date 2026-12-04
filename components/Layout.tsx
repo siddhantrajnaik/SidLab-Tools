@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { X, Search, Mail } from 'lucide-react';
 import { WhatsAppIcon } from './ScienceIcons';
-import { CookieConsent } from './CookieConsent';
 import { BrandMark } from './ToolArt';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
+
+// The old storage banner's "Decline" did nothing, and there are no cookies to consent to;
+// clear the flag it left so the Cookies page's list of stored keys stays complete.
+try { localStorage.removeItem('labsuite_cookie_consent'); } catch { /* storage blocked */ }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -172,9 +175,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
          </div>
       </footer>
-      
-      {/* Cookie Consent Banner */}
-      <CookieConsent />
+
     </div>
   );
 };

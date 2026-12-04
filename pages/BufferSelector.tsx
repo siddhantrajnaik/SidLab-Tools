@@ -61,7 +61,7 @@ const BufferSelector: React.FC = () => {
 
               <div>
                 {ready && (
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  <p className="text-xs font-medium text-slate-500 mb-2">
                     Buffers covering pH {pH.toFixed(2)} at {tempC}°C
                   </p>
                 )}
@@ -108,7 +108,7 @@ const BufferSelector: React.FC = () => {
           <Card title="All buffers">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-slate-500 text-xs uppercase tracking-wider">
+                <thead className="text-slate-500 text-xs">
                   <tr>
                     <th className="py-2 text-left font-semibold">Buffer</th>
                     <th className="py-2 text-right font-semibold">pKa 25°C</th>
@@ -151,19 +151,19 @@ const BufferSelector: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Acidic form</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Acidic form</p>
                   <p className="text-2xl font-bold text-slate-900">{(recipe.acidMol * 1000).toFixed(2)} <span className="text-sm font-medium text-slate-500">mmol</span></p>
                   <p className="text-xs text-slate-500 mt-1">{((1 - baseFraction(pH, recipe.pKa)) * 100).toFixed(1)}% of the buffer</p>
                 </div>
                 <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Basic form</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Basic form</p>
                   <p className="text-2xl font-bold text-teal-600">{(recipe.baseMol * 1000).toFixed(2)} <span className="text-sm font-medium text-slate-500">mmol</span></p>
                   <p className="text-xs text-slate-500 mt-1">base : acid = {recipe.ratio.toFixed(2)} : 1</p>
                 </div>
               </div>
 
               <div className="p-5 rounded-2xl border border-slate-200">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Working</p>
+                <p className="text-xs font-medium text-slate-500 mb-2">Working</p>
                 <p className="font-mono text-sm text-slate-700">
                   pH = pKa + log₁₀([base]/[acid]) = {recipe.pKa.toFixed(3)} + log₁₀({recipe.ratio.toFixed(3)}) = {pH.toFixed(2)}
                 </p>
@@ -185,7 +185,7 @@ const BufferSelector: React.FC = () => {
               <div className="p-5 rounded-2xl border border-slate-200">
                 <div className="flex items-center mb-3">
                   <Thermometer size={16} className="text-slate-400 mr-2" />
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Temperature shift</p>
+                  <p className="text-xs font-medium text-slate-500">Temperature shift</p>
                 </div>
                 <div className="flex items-end gap-4">
                   <div className="w-28">

@@ -253,7 +253,7 @@ const LabTimer: React.FC = () => {
     return (
         <div className="space-y-6">
             <PageHeader 
-                title="Lab Timer" 
+                title="Lab timer" 
                 description="Stopwatch with laps, countdown, and work/rest interval timer."
             />
 
@@ -333,7 +333,7 @@ const StopwatchView: React.FC = () => {
             {laps.length > 0 && (
                 <div className="max-w-md mx-auto text-left">
                     <div className="flex justify-between items-center mb-2 px-2">
-                        <h4 className="font-bold text-slate-400 text-xs uppercase tracking-wider">Laps</h4>
+                        <h4 className="font-medium text-slate-500 text-xs">Laps</h4>
                         <button onClick={exportLaps} className="text-cyan-600 hover:text-cyan-700 text-xs font-bold flex items-center">
                             <Download size={12} className="mr-1"/> CSV
                         </button>
@@ -406,7 +406,7 @@ const CountdownView: React.FC = () => {
 
             {/* Setup */}
             <div className="max-w-xs mx-auto pt-8 border-t border-slate-100">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 block">Duration</label>
+                <label className="text-xs font-medium text-slate-500 mb-3 block">Duration</label>
                 <div className="flex items-center space-x-2">
                     <div className="relative flex-1">
                         <Input 
@@ -463,9 +463,9 @@ const IntervalView: React.FC = () => {
                          `} />
                          
                          <div className="z-10">
-                             <div className={`text-sm font-bold uppercase tracking-widest mb-2 transition-colors duration-300
-                                ${phase === 'WORK' ? 'text-cyan-600' : phase === 'REST' ? 'text-orange-500' : 'text-slate-400'}
-                             `}>
+                             <div className={`text-sm font-medium mb-2 transition-colors duration-300
+ ${phase === 'WORK' ? 'text-cyan-600' : phase === 'REST' ? 'text-orange-500' : 'text-slate-500'}
+`}>
                                  {phase === 'IDLE' ? 'Ready' : phase}
                              </div>
                              <div className="text-6xl font-mono font-bold text-slate-900 mb-2">
@@ -505,7 +505,7 @@ const IntervalView: React.FC = () => {
 
                     <div className="space-y-6">
                         <div>
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Work duration</label>
+                            <label className="text-xs font-medium text-slate-500 mb-2 block">Work duration</label>
                             <div className="flex items-center space-x-3">
                                 <button onClick={() => setWorkSec(Math.max(5, workSec - 5))} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-cyan-700 bg-cyan-50 py-2 rounded-xl">{workSec}s</div>
@@ -514,7 +514,7 @@ const IntervalView: React.FC = () => {
                         </div>
 
                         <div>
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Rest duration</label>
+                            <label className="text-xs font-medium text-slate-500 mb-2 block">Rest duration</label>
                             <div className="flex items-center space-x-3">
                                 <button onClick={() => setRestSec(Math.max(0, restSec - 5))} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-orange-700 bg-orange-50 py-2 rounded-xl">{restSec}s</div>
@@ -523,7 +523,7 @@ const IntervalView: React.FC = () => {
                         </div>
 
                         <div>
-                            <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Cycles</label>
+                            <label className="text-xs font-medium text-slate-500 mb-2 block">Cycles</label>
                             <div className="flex items-center space-x-3">
                                 <button onClick={() => setCycles(Math.max(1, cycles - 1))} disabled={locked} className="p-2 rounded-full bg-white border hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><Minus size={16}/></button>
                                 <div className="flex-1 text-center font-mono text-xl font-bold text-slate-700 bg-white border py-2 rounded-xl">{cycles}</div>

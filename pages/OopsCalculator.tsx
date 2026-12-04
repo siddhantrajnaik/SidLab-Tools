@@ -350,7 +350,7 @@ const OopsCalculator: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Oops Calculator" 
+        title="Fix a mistake" 
         description="Corrects a weighing, volume, concentration, pH or MOI mistake."
       />
 
@@ -466,7 +466,7 @@ const OopsCalculator: React.FC = () => {
                <Card title="Correction" className={`h-full border-2 ${result.severity === 'fatal' ? 'border-red-200 bg-red-50/30' : 'border-slate-200'}`}>
                   <div className="space-y-6">
                       <div className="flex items-center justify-between">
-                          <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${getSeverityColor(result.severity)}`}>
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getSeverityColor(result.severity)}`}>
                              {result.severity}
                           </span>
                           {result.metric && (

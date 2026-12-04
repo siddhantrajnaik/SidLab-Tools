@@ -29,7 +29,7 @@ const KFactorCard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-5">
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Protocol rotor</p>
+            <p className="text-xs font-medium text-slate-500 mb-2">Protocol rotor</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Input label="Run time" value={t1} onChange={e => setT1(n(e.target.value))} unit="min" />
               <Input label="Rated k" value={k1} onChange={e => setK1(n(e.target.value))} />
@@ -38,7 +38,7 @@ const KFactorCard: React.FC = () => {
             </div>
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Your rotor</p>
+            <p className="text-xs font-medium text-slate-500 mb-2">Your rotor</p>
             <div className="grid grid-cols-3 gap-3">
               <Input label="r min" value={rmin} onChange={e => setRmin(n(e.target.value))} unit="cm" />
               <Input label="r max" value={rmax} onChange={e => setRmax(n(e.target.value))} unit="cm" />
@@ -49,7 +49,7 @@ const KFactorCard: React.FC = () => {
         </div>
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100">
-            <p className="text-[11px] font-bold text-amber-500 uppercase tracking-wider mb-1">Equivalent run</p>
+            <p className="text-xs font-bold text-amber-500 mb-1">Equivalent run</p>
             <p className="text-3xl font-bold text-amber-700">{t2 > 0 ? `${t2.toFixed(1)} min` : '—'}</p>
             <p className="text-xs font-mono text-amber-800 mt-2">t₂ = {Number(t1) || 0} × {kNew.toFixed(1)} / {kProtocol.toFixed(1)}</p>
           </div>
@@ -98,7 +98,7 @@ const Centrifuge: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Centrifuge converter"
+        title="Centrifuge speed and force"
         description="Convert RPM and RCF, and move a protocol between rotors."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
@@ -166,7 +166,7 @@ const Centrifuge: React.FC = () => {
             {valid ? (
               <div className="space-y-6">
                 <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  <p className="text-sm font-medium text-slate-500 mb-2">
                     {solveFor === 'rcf' ? 'Relative centrifugal force' : 'Rotor speed'}
                   </p>
                   <div className="flex items-baseline">

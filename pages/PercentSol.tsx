@@ -239,7 +239,7 @@ const PercentSol: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Percent Solution Calculator" 
+        title="Percent solutions" 
         description="Calculate w/v, v/v, and w/w solutions with density correction."
         action={
              <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>

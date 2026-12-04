@@ -92,7 +92,7 @@ const ProteinConc: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Protein Concentration" 
+        title="Protein concentration" 
         description="Protein concentration from A280 by the Beer-Lambert law."
         action={
            <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>
@@ -210,7 +210,7 @@ const ProteinConc: React.FC = () => {
                         
                         {/* Primary Result */}
                         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
-                            <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider">Concentration</h4>
+                            <h4 className="text-sm font-bold text-slate-500">Concentration</h4>
                             
                             {result.mass !== null && (
                                 <div className="flex justify-between items-end border-b border-slate-100 pb-3 last:border-0 last:pb-0">

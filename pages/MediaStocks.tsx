@@ -48,7 +48,7 @@ const MediaStocks: React.FC = () => {
           <Card title="Bacterial selection">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-slate-500 text-xs uppercase tracking-wider">
+                <thead className="text-slate-500 text-xs">
                   <tr>
                     <th className="py-2 text-left font-semibold">Antibiotic</th>
                     <th className="py-2 text-right font-semibold">Stock</th>
@@ -127,7 +127,7 @@ const MediaStocks: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7">
             <table className="w-full text-sm">
-              <thead className="text-slate-500 text-xs uppercase tracking-wider">
+              <thead className="text-slate-500 text-xs">
                 <tr>
                   <th className="py-2 text-left font-semibold">Agent</th>
                   <th className="py-2 text-right font-semibold">Reported range</th>

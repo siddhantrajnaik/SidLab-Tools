@@ -75,7 +75,7 @@ const MolWeight: React.FC = () => {
               )}
 
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Common reagents</p>
+                <p className="text-xs font-medium text-slate-500 mb-2">Common reagents</p>
                 <div className="flex flex-wrap gap-2">
                   {COMMON.map(c => (
                     <button
@@ -95,7 +95,7 @@ const MolWeight: React.FC = () => {
               <hr className="border-slate-100" />
 
               <div>
-                <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide mb-3">Weigh out</h4>
+                <h4 className="font-bold text-slate-900 text-sm mb-3">Weigh out</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <Input label="Concentration" value={molarity} onChange={e => setMolarity(num(e.target.value))} unit="M" />
                   <Input label="Volume" value={volume} onChange={e => setVolume(num(e.target.value))} unit="mL" />
@@ -110,7 +110,7 @@ const MolWeight: React.FC = () => {
             {parsed.mass > 0 ? (
               <div className="space-y-6">
                 <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Molecular weight</p>
+                  <p className="text-sm font-medium text-slate-500 mb-2">Molecular weight</p>
                   <div className="flex items-baseline">
                     <span className="text-4xl font-bold text-slate-900 mr-2">{parsed.mass.toFixed(3)}</span>
                     <span className="text-lg font-medium text-slate-500">g/mol</span>
@@ -122,7 +122,7 @@ const MolWeight: React.FC = () => {
 
                 {safeNum(molarity) > 0 && safeNum(volume) > 0 && (
                   <div className="p-6 rounded-2xl border border-slate-200">
-                    <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Weigh out</p>
+                    <p className="text-sm font-medium text-slate-500 mb-2">Weigh out</p>
                     <div className="flex items-baseline">
                       <span className="text-3xl font-bold text-rose-600 mr-2">{formatScientific(grams, 4)}</span>
                       <span className="text-lg font-medium text-slate-500">g</span>
@@ -137,10 +137,10 @@ const MolWeight: React.FC = () => {
                 )}
 
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide mb-3">Composition</h4>
+                  <h4 className="font-bold text-slate-900 text-sm mb-3">Composition</h4>
                   <div className="rounded-2xl border border-slate-200 overflow-hidden">
                     <table className="w-full text-sm">
-                      <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                      <thead className="bg-slate-50 text-slate-500 text-xs">
                         <tr>
                           <th className="px-4 py-2 text-left font-semibold">Element</th>
                           <th className="px-4 py-2 text-right font-semibold">Atoms</th>

@@ -14,7 +14,7 @@ const num = (v: string): number | '' => (v === '' ? '' : parseFloat(v));
 
 const Stat: React.FC<{ label: React.ReactNode; value: string; unit: string; strong?: boolean }> = ({ label, value, unit, strong }) => (
   <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</p>
+    <p className="text-xs font-medium text-slate-500 mb-1">{label}</p>
     <p className={`text-2xl font-bold ${strong ? 'text-indigo-600' : 'text-slate-900'}`}>
       {value} <span className="text-sm font-medium text-slate-400">{unit}</span>
     </p>
@@ -89,7 +89,7 @@ const OligoResuspension: React.FC = () => {
             {clean ? (
               <div className="space-y-5">
                 <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
-                  <p className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider mb-1">Add</p>
+                  <p className="text-xs font-bold text-indigo-400 mb-1">Add</p>
                   <p className="text-4xl font-bold text-indigo-700">{volUl.toFixed(1)} <span className="text-lg font-medium">µL</span></p>
                   <p className="text-sm text-indigo-900 mt-1">of buffer for a {safeNum(target)} µM stock</p>
                   <p className="text-xs font-mono text-indigo-700 mt-3">{nmol.toFixed(2)} nmol ÷ {safeNum(target)} µM × 1000</p>

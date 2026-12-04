@@ -175,7 +175,7 @@ const Molarity: React.FC = () => {
   return (
     <div className="space-y-8">
       <PageHeader 
-        title="Molarity & Normality" 
+        title="Molarity and normality" 
         description="Solves mass, volume or molarity from the other two; shows normality."
         action={
              <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>

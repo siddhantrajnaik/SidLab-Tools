@@ -27,7 +27,7 @@ const Ligation: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Ligation calculator"
+        title="Ligation"
         description="How much insert to add for a given insert:vector molar ratio."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
@@ -95,7 +95,7 @@ const Ligation: React.FC = () => {
             {valid ? (
               <div className="space-y-6">
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Add this much insert</p>
+                  <p className="text-sm font-medium text-slate-500 mb-2">Add this much insert</p>
                   <div className="flex items-baseline">
                     <span className="text-4xl font-bold text-slate-900 mr-2">{need.toFixed(1)}</span>
                     <span className="text-lg font-medium text-slate-500">ng</span>
@@ -108,22 +108,22 @@ const Ligation: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-white p-4 rounded-2xl border border-slate-100">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Vector</p>
+                    <p className="text-xs font-bold text-slate-500 mb-1">Vector</p>
                     <p className="text-2xl font-bold text-slate-900">{formatScientific(vectorPmol)}</p>
                     <p className="text-xs text-slate-400">pmol</p>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-slate-100">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Insert</p>
+                    <p className="text-xs font-bold text-slate-500 mb-1">Insert</p>
                     <p className="text-2xl font-bold text-slate-900">{formatScientific(insertPmol)}</p>
                     <p className="text-xs text-slate-400">pmol</p>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide mb-3">Other ratios</h4>
+                  <h4 className="font-bold text-slate-900 text-sm mb-3">Other ratios</h4>
                   <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
                     <table className="w-full text-sm">
-                      <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                      <thead className="bg-slate-50 text-slate-500 text-xs">
                         <tr>
                           <th className="px-4 py-2 text-left font-semibold">Ratio</th>
                           <th className="px-4 py-2 text-right font-semibold">Insert mass</th>

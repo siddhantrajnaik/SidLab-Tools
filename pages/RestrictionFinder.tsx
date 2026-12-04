@@ -40,7 +40,7 @@ const RestrictionFinder: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Restriction site finder"
+        title="Restriction sites"
         description="Finds enzyme cut sites on both strands and the resulting fragment sizes."
       />
 
@@ -51,7 +51,7 @@ const RestrictionFinder: React.FC = () => {
           <Card title="Sequence" className="h-full">
              <div className="space-y-4">
                 <div className="flex justify-between items-center mb-1">
-                   <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">DNA sequence (5' → 3')</label>
+                   <label className="text-xs font-medium text-slate-500">DNA sequence (5' → 3')</label>
                    <div className="flex items-center space-x-2">
                        <button 
                          onClick={() => setIsCircular(!isCircular)}
@@ -72,7 +72,7 @@ const RestrictionFinder: React.FC = () => {
                 />
                 
                 <div>
-                   <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Enzyme</label>
+                   <label className="text-xs font-medium text-slate-500 mb-2 block">Enzyme</label>
                    <div className="flex flex-wrap gap-2">
                       <button 
                         onClick={() => setSelectedEnzyme('ALL')}
@@ -174,7 +174,7 @@ const RestrictionFinder: React.FC = () => {
                            <div className="bg-slate-900 rounded-2xl p-4 h-64 overflow-y-auto flex justify-center space-x-10">
                                {/* Lane 1: 1 kb ladder */}
                                <div className="flex flex-col items-center w-16 opacity-70">
-                                   <span className="text-[10px] text-indigo-200 mb-2 font-bold uppercase tracking-wider">1 kb</span>
+                                   <span className="text-xs text-indigo-200 mb-2 font-bold">1 kb</span>
                                    <div className="w-full h-full bg-white/5 relative rounded-lg border border-white/10">
                                         {LADDER_1KB.map(bp => (
                                             <div
@@ -191,7 +191,7 @@ const RestrictionFinder: React.FC = () => {
                                
                                {/* Lane 2: Sample */}
                                <div className="flex flex-col items-center w-16">
-                                   <span className="text-[10px] text-pink-200 mb-2 font-bold uppercase tracking-wider">Sample</span>
+                                   <span className="text-xs text-pink-200 mb-2 font-bold">Sample</span>
                                    <div className="w-full h-full bg-white/5 relative rounded-lg border border-white/10">
                                         {fragments.map((frag, i) => (
                                             // Migration is linear in log10(size), so bands are placed on a log
@@ -223,7 +223,7 @@ const RestrictionFinder: React.FC = () => {
                <Card title="Sites">
                    <div className="overflow-y-auto max-h-80 pr-1">
                        <table className="w-full text-sm text-left">
-                           <thead className="bg-white text-slate-500 font-bold text-xs uppercase sticky top-0 z-10 shadow-sm">
+                           <thead className="bg-white text-slate-500 font-bold text-xs sticky top-0 z-10 shadow-sm">
                                <tr>
                                    <th className="px-3 py-3 bg-slate-50 rounded-tl-lg">Enzyme</th>
                                    <th className="px-3 py-3 bg-slate-50">Cut at</th>

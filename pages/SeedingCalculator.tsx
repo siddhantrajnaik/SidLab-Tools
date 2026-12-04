@@ -113,19 +113,19 @@ const SeedingCalculator: React.FC = () => {
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Suspension each</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Suspension each</p>
                   <p className="text-2xl font-bold text-rose-600">{vol(plan.suspensionPerVesselMl)}</p>
                   <p className="text-xs text-slate-500 mt-1">{cells(plan.cellsPerVessel)} cells</p>
                 </div>
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Medium each</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Medium each</p>
                   <p className="text-2xl font-bold text-slate-800">{vol(Math.max(0, plan.mediumPerVesselMl))}</p>
                   <p className="text-xs text-slate-500 mt-1">to a final {vol(safeNum(working))}</p>
                 </div>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Make up in total</p>
+                <p className="text-xs font-medium text-slate-500 mb-1">Make up in total</p>
                 <p className="text-lg font-bold text-slate-900">
                   {cells(plan.totalCells)} cells in {vol(plan.totalSuspensionMl)} of suspension
                 </p>

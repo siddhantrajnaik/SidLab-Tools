@@ -44,7 +44,7 @@ const SdsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="SDS-PAGE Calculator" 
+        title="SDS-PAGE gel" 
         description="Resolving and stacking gel recipes for Laemmli SDS-PAGE."
         action={
              <Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print Recipe</Button>

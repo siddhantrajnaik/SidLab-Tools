@@ -16,7 +16,7 @@ const EXAMPLES = [
 
 const Stat: React.FC<{ label: string; value: string; unit?: string; hint?: string }> = ({ label, value, unit, hint }) => (
   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
-    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</p>
+    <p className="text-xs font-medium text-slate-500 mb-1">{label}</p>
     <div className="flex items-baseline">
       <span className="text-2xl font-bold text-slate-900">{value}</span>
       {unit && <span className="text-sm font-medium text-slate-500 ml-1.5">{unit}</span>}
@@ -74,7 +74,7 @@ const ProteinProps: React.FC = () => {
               </div>
 
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Examples</p>
+                <p className="text-xs font-medium text-slate-500 mb-2">Examples</p>
                 <div className="flex flex-wrap gap-2">
                   {EXAMPLES.map(e => (
                     <button
@@ -122,7 +122,7 @@ const ProteinProps: React.FC = () => {
                 </div>
 
                 <div className="p-6 rounded-2xl border border-slate-200">
-                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">A280 quantification</p>
+                  <p className="text-sm font-medium text-slate-500 mb-4">A280 quantification</p>
 
                   {ext.reduced === 0 ? (
                     <div className="flex items-start p-4 rounded-xl bg-amber-50 text-amber-800 text-sm border border-amber-100">
@@ -162,7 +162,7 @@ const ProteinProps: React.FC = () => {
                 </div>
 
                 <div className="p-6 rounded-2xl border border-slate-200">
-                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">Net charge against pH</p>
+                  <p className="text-sm font-medium text-slate-500 mb-4">Net charge against pH</p>
                   <div className="flex items-end gap-1 h-24">
                     {Array.from({ length: 28 }, (_, i) => {
                       const pH = (i + 1) * 0.5;

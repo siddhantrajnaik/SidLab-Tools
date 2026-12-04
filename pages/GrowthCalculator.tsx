@@ -77,15 +77,15 @@ const GrowthCalculator: React.FC = () => {
               <>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
-                    <p className="text-[11px] font-bold text-emerald-500 uppercase tracking-wider">Doubling</p>
+                    <p className="text-xs font-bold text-emerald-500">Doubling</p>
                     <p className="text-2xl font-bold text-emerald-700">{(td * 60).toFixed(1)}<span className="text-sm font-medium"> min</span></p>
                   </div>
                   <div className="bg-white p-4 rounded-xl border border-slate-100">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Rate <span className="normal-case">μ</span></p>
+                    <p className="text-xs font-medium text-slate-500">Rate <span className="normal-case">μ</span></p>
                     <p className="text-2xl font-bold text-slate-800">{mu.toFixed(3)}<span className="text-sm font-medium"> h⁻¹</span></p>
                   </div>
                   <div className="bg-white p-4 rounded-xl border border-slate-100">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Generations</p>
+                    <p className="text-xs font-medium text-slate-500">Generations</p>
                     <p className="text-2xl font-bold text-slate-800">{gens.toFixed(2)}</p>
                   </div>
                 </div>

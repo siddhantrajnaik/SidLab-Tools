@@ -141,7 +141,7 @@ const Dilution: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Dilution Calculator" 
+        title="Dilution" 
         description="Solves C₁V₁ = C₂V₂ for whichever value is missing."
         action={
           <div className="flex space-x-2">

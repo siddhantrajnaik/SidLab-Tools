@@ -23,7 +23,7 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
 const SeqBlock: React.FC<{ title: string; seq: string; note?: string; mono?: boolean }> = ({ title, seq, note, mono = true }) => (
   <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
     <div className="flex items-center justify-between px-4 py-2 bg-slate-50 border-b border-slate-100">
-      <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">{title}</span>
+      <span className="text-xs font-bold text-slate-600">{title}</span>
       <div className="flex items-center gap-2">
         {note && <span className="text-[11px] text-slate-400">{note}</span>}
         <CopyButton text={seq} />
@@ -97,7 +97,7 @@ const SeqToolkit: React.FC = () => {
                   { label: 'Non-ATGC', value: `${comp.other}`, sub: 'bases' },
                 ].map(s => (
                   <div key={s.label} className="bg-slate-50 rounded-xl p-3 border border-slate-100 text-center">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{s.label}</p>
+                    <p className="text-xs font-medium text-slate-500">{s.label}</p>
                     <p className="text-xl font-bold text-slate-900 leading-tight">{s.value}</p>
                     <p className="text-[10px] text-slate-400">{s.sub}</p>
                   </div>
@@ -106,7 +106,7 @@ const SeqToolkit: React.FC = () => {
 
               {comp.length > 0 && (
                 <div className="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Composition</p>
+                  <p className="text-xs font-bold text-slate-500 mb-2">Composition</p>
                   {([['A', comp.a], ['T', comp.t], ['G', comp.g], ['C', comp.c]] as [string, number][]).map(([b, n]) => (
                     <div key={b} className="flex items-center gap-3">
                       <span className="font-mono font-bold text-slate-600 w-4">{b}</span>
@@ -156,7 +156,7 @@ const SeqToolkit: React.FC = () => {
             <div className="space-y-4">
               {longestOrf && (
                 <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
-                  <p className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-1">
+                  <p className="text-xs font-bold text-emerald-700 mb-1">
                     Longest ORF — frame {longestOrf.frame}, {longestOrf.length} <span className="normal-case">aa</span>
                   </p>
                   <p className="font-mono text-xs text-emerald-900 break-all leading-relaxed">{longestOrf.peptide}</p>

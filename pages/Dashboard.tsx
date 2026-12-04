@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, Disc3, Droplets, Link2, ArrowLeftRight, Scale, Atom, Thermometer, LineChart, Grid3x3, TestTube, Pill, TrendingUp, Rows, Copy, Radiation, Microscope, Sigma } from 'lucide-react';
-import { DilutionIcon, MolarityIcon, PercentIcon, PhIcon, ProteinIcon, ProtocolsIcon, OopsIcon, PrimerIcon, GelIcon, CellIcon, LogIcon, TimerIcon, FastaIcon, ScissorsIcon, IllustratorIcon } from '../components/ScienceIcons';
+import { Search } from 'lucide-react';
 import { DilutionArt, MolarityArt, PercentArt, PhArt, ProteinArt, ProtocolsArt, OopsArt, PrimerArt, GelArt, CellArt, LogArt, TimerArt, FastaArt, ScissorsArt, IllustratorArt, CentrifugeArt, NucleicArt, LigationArt, SeqArt, MolWeightArt, ProteinPropsArt, BufferArt, QpcrArt, SeedingArt, OligoArt, AntibioticArt, GrowthArt, AgaroseArt, CopyNumberArt, DecayArt, TransformationArt, KineticsArt } from '../components/ToolArt';
-import { BrandMark } from '../components/ToolArt';
 import type { ArtProps } from '../components/ToolArt';
 
 interface Tool {
@@ -11,7 +9,6 @@ interface Tool {
   title: string;
   description: string;
   path: string;
-  icon: React.ElementType;            // small monochrome mark, used in the corner badge
   art: React.FC<ArtProps>;            // full-colour illustration shown on the card
   image?: string;                     // optional override: path to a bitmap in /public
   color: 'blue' | 'emerald' | 'purple' | 'pink' | 'indigo' | 'orange' | 'red' | 'cyan' | 'teal' | 'lime' | 'violet' | 'slate';
@@ -20,141 +17,132 @@ interface Tool {
 
 const TOOLS: Tool[] = [
   {
-    id: 'copynumber', title: 'Copy Number', description: 'Copies ↔ ng & qPCR standards',
-    path: '/copynumber', icon: Copy, art: CopyNumberArt, color: 'violet',
+    id: 'copynumber', title: 'Copy number', description: 'Copies ↔ ng & qPCR standards',
+    path: '/copynumber', art: CopyNumberArt, color: 'violet',
     keywords: ['copy number', 'copies', 'qpcr standard', 'standard curve', 'plasmid', 'avogadro', 'ng to copies', 'serial dilution', 'gene copies']
   },
   {
-    id: 'decay', title: 'Radioactive Decay', description: 'Activity on any date',
-    path: '/decay', icon: Radiation, art: DecayArt, color: 'lime',
+    id: 'decay', title: 'Radioactive decay', description: 'Activity on any date',
+    path: '/decay', art: DecayArt, color: 'lime',
     keywords: ['radioactive', 'decay', 'half-life', 'isotope', '32p', '35s', '125i', 'tritium', 'activity', 'mci', 'mbq', 'radiolabel']
   },
   {
-    id: 'transformation', title: 'Transformation Efficiency', description: 'Colonies to cfu/µg',
-    path: '/transformation', icon: Microscope, art: TransformationArt, color: 'cyan',
+    id: 'transformation', title: 'Transformation efficiency', description: 'Colonies to cfu/µg',
+    path: '/transformation', art: TransformationArt, color: 'cyan',
     keywords: ['transformation', 'efficiency', 'competent cells', 'cfu', 'colonies', 'puc19', 'electroporation', 'heat shock']
   },
   {
-    id: 'kinetics', title: 'Enzyme Kinetics', description: 'Km & Vmax by nonlinear fit',
-    path: '/kinetics', icon: Sigma, art: KineticsArt, color: 'purple',
+    id: 'kinetics', title: 'Enzyme kinetics', description: 'Km & Vmax by nonlinear fit',
+    path: '/kinetics', art: KineticsArt, color: 'purple',
     keywords: ['enzyme', 'kinetics', 'michaelis menten', 'km', 'vmax', 'lineweaver burk', 'substrate', 'rate', 'kcat']
   },
   {
-    id: 'qpcr', title: 'qPCR Analysis', description: 'Efficiency, Pfaffl & ΔΔCq',
-    path: '/qpcr', icon: LineChart, art: QpcrArt, color: 'violet',
+    id: 'qpcr', title: 'qPCR analysis', description: 'Efficiency, Pfaffl & ΔΔCq',
+    path: '/qpcr', art: QpcrArt, color: 'violet',
     keywords: ['qpcr', 'real-time pcr', 'rt-qpcr', 'efficiency', 'standard curve', 'ddct', 'delta delta ct', 'cq', 'ct', 'pfaffl', 'fold change', 'gene expression', 'miqe']
   },
   {
-    id: 'seeding', title: 'Cell Seeding', description: 'Seeding, scale-up & split ratios',
-    path: '/seeding', icon: Grid3x3, art: SeedingArt, color: 'pink',
+    id: 'seeding', title: 'Cell seeding', description: 'Seeding, scale-up & split ratios',
+    path: '/seeding', art: SeedingArt, color: 'pink',
     keywords: ['cell culture', 'seeding', 'plate', 'well', 'flask', 'dish', 'confluency', 'split', 'passage', 'density', 't75', '96 well', 'tissue culture']
   },
   {
-    id: 'oligo', title: 'Oligo Resuspension', description: 'nmol, OD, µg & buffer volume',
-    path: '/oligo', icon: TestTube, art: OligoArt, color: 'indigo',
+    id: 'oligo', title: 'Oligo resuspension', description: 'nmol, OD, µg & buffer volume',
+    path: '/oligo', art: OligoArt, color: 'indigo',
     keywords: ['oligo', 'primer', 'resuspend', 'resuspension', 'nmol', 'od260', 'extinction coefficient', '100 um', 'stock', 'te buffer', 'idt']
   },
   {
-    id: 'antibiotics', title: 'Antibiotic Stocks', description: 'Working conc. & how much to add',
-    path: '/antibiotics', icon: Pill, art: AntibioticArt, color: 'cyan',
+    id: 'antibiotics', title: 'Antibiotic stocks', description: 'Working conc. & how much to add',
+    path: '/antibiotics', art: AntibioticArt, color: 'cyan',
     keywords: ['antibiotic', 'ampicillin', 'kanamycin', 'chloramphenicol', 'carbenicillin', 'tetracycline', 'spectinomycin', 'selection', 'puromycin', 'stock', 'plates', 'lb']
   },
   {
-    id: 'growth', title: 'Bacterial Growth', description: 'Doubling time & back-dilution',
-    path: '/growth', icon: TrendingUp, art: GrowthArt, color: 'lime',
+    id: 'growth', title: 'Bacterial growth', description: 'Doubling time & back-dilution',
+    path: '/growth', art: GrowthArt, color: 'lime',
     keywords: ['od600', 'growth', 'doubling time', 'growth rate', 'e. coli', 'culture', 'induction', 'back dilution', 'overnight', 'cells per ml']
   },
   {
-    id: 'agarose', title: 'Agarose Gel', description: 'Gel %, recipe & dye positions',
-    path: '/agarose', icon: Rows, art: AgaroseArt, color: 'orange',
+    id: 'agarose', title: 'Agarose gel', description: 'Gel %, recipe & dye positions',
+    path: '/agarose', art: AgaroseArt, color: 'orange',
     keywords: ['agarose', 'gel', 'electrophoresis', 'percentage', 'tae', 'tbe', 'bromophenol blue', 'xylene cyanol', 'fragment size', 'dna gel', 'resolution']
   },
   {
     id: 'buffers',
-    title: 'Buffer Selector',
+    title: 'Buffer selector',
     description: 'Pick a buffer, recipe & temp shift',
     path: '/buffers',
-    icon: Thermometer,
     art: BufferArt,
     color: 'teal',
     keywords: ['buffer', 'pka', 'tris', 'hepes', 'mops', 'mes', 'pipes', 'phosphate', 'good', 'henderson', 'hasselbalch', 'temperature', 'recipe', 'titrate']
   },
   {
     id: 'proteinprops',
-    title: 'Protein Properties',
+    title: 'Protein properties',
     description: 'MW, pI & extinction coefficient',
     path: '/proteinprops',
-    icon: Atom,
     art: ProteinPropsArt,
     color: 'orange',
     keywords: ['protein', 'pi', 'isoelectric', 'extinction coefficient', 'a280', 'epsilon', 'molecular weight', 'gravy', 'hydropathy', 'amino acid', 'protparam']
   },
   {
     id: 'molweight',
-    title: 'Molecular Weight',
+    title: 'Molecular weight',
     description: 'MW from a chemical formula',
     path: '/molweight',
-    icon: Scale,
     art: MolWeightArt,
     color: 'red',
     keywords: ['molecular weight', 'molar mass', 'formula', 'mw', 'weigh', 'reagent', 'hydrate', 'atomic weight', 'element', 'composition']
   },
   {
     id: 'centrifuge',
-    title: 'Centrifuge Converter',
+    title: 'Centrifuge speed and force',
     description: 'RCF \u2194 RPM for any rotor',
     path: '/centrifuge',
-    icon: Disc3,
     art: CentrifugeArt,
     color: 'orange',
     keywords: ['centrifuge', 'rcf', 'rpm', 'g force', 'spin', 'rotor', 'radius', 'relative centrifugal force']
   },
   {
     id: 'nucleic',
-    title: 'DNA / RNA Quant',
+    title: 'DNA and RNA quantification',
     description: 'A260 concentration & purity',
     path: '/nucleic',
-    icon: Droplets,
     art: NucleicArt,
     color: 'teal',
     keywords: ['dna', 'rna', 'nanodrop', 'a260', 'a280', 'a230', 'concentration', 'purity', 'quantification', 'nucleic', 'spectrophotometer']
   },
   {
     id: 'ligation',
-    title: 'Ligation Calculator',
+    title: 'Ligation',
     description: 'Insert : vector molar ratio',
     path: '/ligation',
-    icon: Link2,
     art: LigationArt,
     color: 'indigo',
     keywords: ['ligation', 'cloning', 'insert', 'vector', 'molar ratio', 'ligase', 'pmol', 'plasmid']
   },
   {
     id: 'seqtools',
-    title: 'Sequence Toolkit',
+    title: 'Sequence toolkit',
     description: 'Reverse complement & translate',
     path: '/seqtools',
-    icon: ArrowLeftRight,
     art: SeqArt,
     color: 'purple',
     keywords: ['reverse complement', 'translate', 'translation', 'protein', 'orf', 'codon', 'sequence', 'gc content', 'dna']
   },
   {
     id: 'dilution',
-    title: 'Dilution Calculator',
+    title: 'Dilution',
     description: 'C1V1 = C2V2',
     path: '/dilution',
-    icon: DilutionIcon,
     art: DilutionArt,
     color: 'blue',
     keywords: ['dilution', 'concentration', 'c1v1', 'stock', 'solution', 'volume']
   },
   {
     id: 'molarity',
-    title: 'Molarity Calculator',
+    title: 'Molarity and normality',
     description: 'Mass from MW & Conc',
     path: '/molarity',
-    icon: MolarityIcon,
     art: MolarityArt,
     color: 'emerald',
     keywords: ['molarity', 'mass', 'molecular weight', 'mw', 'concentration', 'mole']
@@ -164,117 +152,105 @@ const TOOLS: Tool[] = [
     title: 'AI Illustrator',
     description: 'Scientific diagram generator',
     path: '/ai-image',
-    icon: IllustratorIcon,
     art: IllustratorArt,
     color: 'violet',
     keywords: ['ai', 'image', 'generator', 'gemini', 'diagram', 'drawing']
   },
   {
     id: 'restriction',
-    title: 'Restriction Finder',
+    title: 'Restriction sites',
     description: 'Find cut sites & fragments',
     path: '/restriction',
-    icon: ScissorsIcon,
     art: ScissorsArt,
     color: 'pink',
     keywords: ['restriction', 'enzyme', 'digest', 'cut', 'fragment', 'cloning', 'plasmid']
   },
   {
     id: 'fasta',
-    title: 'FASTA Cleaner',
+    title: 'FASTA cleaner',
     description: 'Format & validate sequences',
     path: '/fasta',
-    icon: FastaIcon,
     art: FastaArt,
     color: 'slate',
     keywords: ['fasta', 'dna', 'protein', 'sequence', 'format', 'clean', 'wrap']
   },
   {
     id: 'timer',
-    title: 'Lab Timer',
+    title: 'Lab timer',
     description: 'Stopwatch, Interval & Timer',
     path: '/timer',
-    icon: TimerIcon,
     art: TimerArt,
     color: 'cyan',
     keywords: ['timer', 'stopwatch', 'countdown', 'interval', 'clock', 'time']
   },
   {
     id: 'log',
-    title: 'Log Calculator',
+    title: 'Logarithms',
     description: 'Log, Ln, Antilog & pKa',
     path: '/log',
-    icon: LogIcon,
     art: LogArt,
     color: 'violet',
     keywords: ['log', 'ln', 'exponent', 'pka', 'ph', 'math', 'kinetics']
   },
   {
     id: 'cellcount',
-    title: 'Cell Counter',
+    title: 'Cell count',
     description: 'Hemocytometer & Viability',
     path: '/cellcount',
-    icon: CellIcon,
     art: CellArt,
     color: 'lime',
     keywords: ['cell', 'count', 'hemocytometer', 'neubauer', 'viability', 'trypan', 'titer']
   },
   {
     id: 'sds',
-    title: 'SDS-PAGE Gel',
+    title: 'SDS-PAGE gel',
     description: 'Acrylamide gel recipes',
     path: '/sds',
-    icon: GelIcon,
     art: GelArt,
     color: 'teal',
     keywords: ['sds', 'page', 'gel', 'electrophoresis', 'western', 'blot', 'acrylamide']
   },
   {
     id: 'primers',
-    title: 'Primer Analysis',
+    title: 'Primer designer',
     description: 'Tm, GC%, and PCR Ta',
     path: '/primers',
-    icon: PrimerIcon,
     art: PrimerArt,
     color: 'cyan',
     keywords: ['primer', 'pcr', 'tm', 'melting', 'dna', 'sequence', 'annealing']
   },
   {
     id: 'percent',
-    title: 'Percent Solution',
+    title: 'Percent solutions',
     description: 'w/v, v/v, w/w & density',
     path: '/percent',
-    icon: PercentIcon,
     art: PercentArt,
     color: 'orange',
     keywords: ['percent', 'mass', 'volume', 'density', 'w/v', 'solution']
   },
   {
     id: 'ph',
-    title: 'pH Calculator',
+    title: 'pH',
     description: 'Acids, bases & buffers',
     path: '/ph',
-    icon: PhIcon,
     art: PhArt,
     color: 'pink',
     keywords: ['ph', 'buffer', 'acid', 'base', 'henderson', 'pka']
   },
   {
     id: 'protein',
-    title: 'Protein Conc',
+    title: 'Protein concentration',
     description: 'A280 Beer-Lambert Law',
     path: '/protein',
-    icon: ProteinIcon,
     art: ProteinArt,
     color: 'indigo',
     keywords: ['protein', 'absorbance', 'a280', 'beer-lambert', 'extinction', 'uv']
   },
   {
     id: 'oops',
-    title: 'Oops Calculator',
+    title: 'Fix a mistake',
     description: 'Fix mistake & error analysis',
     path: '/oops',
-    icon: OopsIcon,
     art: OopsArt,
     color: 'red',
     keywords: ['mistake', 'error', 'correction', 'fix', 'salvage', 'moi', 'seeding', 'overshoot']
@@ -284,7 +260,6 @@ const TOOLS: Tool[] = [
     title: 'Protocols',
     description: 'PCR master mix & lysis buffer, scaled',
     path: '/protocols',
-    icon: ProtocolsIcon,
     art: ProtocolsArt,
     color: 'purple',
     keywords: ['protocol', 'pcr', 'buffer', 'western', 'steps', 'procedure', 'mix']
@@ -308,6 +283,15 @@ const ART_PALETTE: Record<string, { accent: string; tint: string }> = {
   violet:  { accent: '#8b5cf6', tint: '#ede9fe' },
   slate:   { accent: '#64748b', tint: '#e2e8f0' },
 };
+
+// Grouped by what you are doing at the bench. Every tool id appears exactly once.
+const GROUPS: { title: string; ids: string[] }[] = [
+  { title: 'Solutions and buffers', ids: ['molarity', 'dilution', 'percent', 'molweight', 'buffers', 'ph', 'antibiotics', 'oops'] },
+  { title: 'DNA, RNA and PCR', ids: ['primers', 'qpcr', 'nucleic', 'oligo', 'copynumber', 'ligation', 'restriction', 'seqtools', 'fasta'] },
+  { title: 'Proteins and gels', ids: ['protein', 'proteinprops', 'sds', 'agarose'] },
+  { title: 'Cells and bacteria', ids: ['cellcount', 'seeding', 'growth', 'transformation'] },
+  { title: 'Analysis and general', ids: ['kinetics', 'log', 'decay', 'centrifuge', 'timer', 'protocols', 'ai-image'] },
+];
 
 const COLOR_MAP = {
   blue: {
@@ -429,118 +413,65 @@ const Dashboard: React.FC = () => {
     );
   });
 
-  const handleTagClick = (term: string) => {
-    setSearchTerm(term);
-    setSearchParams({ q: term });
+  const groups = GROUPS.map(g => ({
+    ...g,
+    tools: g.ids.map(id => filteredTools.find(t => t.id === id)).filter((t): t is Tool => !!t),
+  })).filter(g => g.tools.length > 0);
+
+  const card = (tool: Tool) => {
+    const colors = COLOR_MAP[tool.color as keyof typeof COLOR_MAP];
+    return (
+      <Link key={tool.id} to={tool.path}
+        className="group flex items-center gap-4 p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-400 transition-colors">
+        <div className={`h-12 w-12 shrink-0 rounded-lg ${colors.bg} flex items-center justify-center`}>
+          {tool.image
+            ? <img src={tool.image} alt="" className="h-8 w-8 object-contain" />
+            : <tool.art {...ART_PALETTE[tool.color]} className="h-8 w-8" />}
+        </div>
+        <div className="min-w-0">
+          <h3 className="font-semibold text-slate-900 group-hover:underline">{tool.title}</h3>
+          <p className="text-sm text-slate-500 truncate">{tool.description}</p>
+        </div>
+      </Link>
+    );
   };
 
   return (
     <div className="space-y-10">
-      {/* Hero Section */}
-      <div className="text-center max-w-3xl mx-auto pt-2 pb-4">
-        <div className="flex justify-center mb-6">
-            <BrandMark className="h-24 w-24" />
-        </div>
-
-        <h1 className="text-5xl md:text-7xl font-bold text-slate-900 tracking-tight mb-6 leading-tight">
-          Bench maths,<br/>worked out
-        </h1>
-        <p className="text-lg md:text-xl text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed">
-          {TOOLS.length} calculators for dilutions, buffers, primer Tm and gel recipes. Each
-          shows the equation it used, and the whole thing runs in your browser, offline.
+      <div className="max-w-2xl pt-2">
+        <h1 className="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Bench maths, worked out</h1>
+        <p className="text-slate-600 mt-3 leading-relaxed">
+          {TOOLS.length} calculators for dilutions, buffers, primer Tm and gel recipes. Each shows the
+          equation it used, and everything runs in your browser, offline.
         </p>
-        
-        {/* Search (filters live as you type) */}
-        <div className="relative max-w-xl mx-auto mb-8">
-           <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-slate-400" />
-           </div>
-           <input 
-             type="text"
-             value={searchTerm}
-             onChange={handleSearchChange}
-             className="block w-full rounded-full border border-slate-200 bg-white py-4 pl-14 pr-6 text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-lg transition-colors"
-             placeholder="Search tools"
-             aria-label="Search tools"
-           />
-        </div>
-
-        {/* Quick searches — each term matches at least one tool's title, description or keywords */}
-        <div className="flex flex-wrap justify-center gap-3 text-sm font-medium text-slate-600">
-           <span className="text-slate-400">Try:</span>
-           {[
-             { label: 'Molarity', term: 'Molarity' },
-             { label: 'PCR', term: 'PCR' },
-             { label: 'Dilution', term: 'Dilution' },
-             { label: 'Buffers', term: 'Buffer' },
-             { label: 'Fix a mistake', term: 'mistake' }
-           ].map((tag) => (
-             <button 
-               key={tag.label}
-               onClick={() => handleTagClick(tag.term)}
-               className="px-4 py-1.5 rounded-full border border-slate-200 hover:border-pink-300 hover:text-pink-600 transition-colors bg-white active:bg-slate-50"
-             >
-               {tag.label}
-             </button>
-           ))}
+        <div className="relative mt-6 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            className="block w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20"
+            placeholder="Filter tools"
+            aria-label="Filter tools"
+          />
         </div>
       </div>
 
-      {/* Tools Grid */}
-      <div>
-        <h2 className="text-lg font-bold text-slate-900 mb-6">
-          {searchTerm ? `Results for "${searchTerm}"` : 'All tools'}
-        </h2>
-
-        {filteredTools.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredTools.map((tool) => {
-              const colors = COLOR_MAP[tool.color as keyof typeof COLOR_MAP];
-              return (
-                <Link key={tool.id} to={tool.path} className="group block">
-                  <div className="bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-slate-300 transition-colors">
-                      <div className={`aspect-[4/3] ${colors.bg} relative p-8 flex items-center justify-center ${colors.hoverBg} transition-colors`}>
-                          <div className="absolute top-6 right-6 bg-white p-2 rounded-xl">
-                              <tool.icon className={`h-6 w-6 ${colors.iconText}`} />
-                          </div>
-                          <div className="text-center">
-                              <div className="bg-white h-24 w-24 rounded-2xl border border-slate-200 flex items-center justify-center mx-auto mb-4 overflow-hidden">
-                                  {tool.image ? (
-                                      <img src={tool.image} alt={tool.title} className="h-16 w-16 object-contain" />
-                                  ) : (
-                                      <tool.art {...ART_PALETTE[tool.color]} className="h-16 w-16" />
-                                  )}
-                              </div>
-                          </div>
-                      </div>
-                      <div className="p-6">
-                          <div className="flex justify-between items-start">
-                              <div>
-                                  <h3 className={`font-bold text-slate-900 text-lg ${colors.titleHover} transition-colors`}>{tool.title}</h3>
-                                  <p className="text-sm text-slate-500 mt-1">{tool.description}</p>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-20 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
-            <Search className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-slate-900">No tools found</h3>
-            <p className="text-slate-500 mt-2">Try 'molarity', 'dilution' or 'protocol'.</p>
-            <button 
-              onClick={handleClear}
-              className="mt-6 px-6 py-2 bg-white border border-slate-300 rounded-full text-slate-700 font-medium hover:bg-slate-50 transition-colors"
-            >
-              Clear search
-            </button>
-          </div>
-        )}
-      </div>
-
+      {filteredTools.length === 0 ? (
+        <div className="py-12 text-slate-600">
+          No tool matches "{searchTerm}".{' '}
+          <button onClick={handleClear} className="text-pink-600 hover:underline">Show all</button>
+        </div>
+      ) : (
+        groups.map(g => (
+          <section key={g.title}>
+            <h2 className="text-sm font-semibold text-slate-900 mb-3">{g.title}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {g.tools.map(card)}
+            </div>
+          </section>
+        ))
+      )}
     </div>
   );
 };

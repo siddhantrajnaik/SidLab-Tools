@@ -41,7 +41,7 @@ const AgaroseGel: React.FC = () => {
                 const recs = recommendPercent(safeNum(size), t.id);
                 return (
                   <div key={t.id}>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{t.label}</p>
+                    <p className="text-xs font-medium text-slate-500 mb-2">{t.label}</p>
                     {recs.length ? (
                       <div className="flex flex-wrap gap-2">
                         {recs.map((r, i) => (
@@ -107,11 +107,11 @@ const AgaroseGel: React.FC = () => {
             {dyes ? (
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white p-4 rounded-xl border border-slate-100">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Bromophenol blue</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Bromophenol blue</p>
                   <p className="text-2xl font-bold text-sky-600">{bp(buffer === 'TAE' ? dyes.bpbTAE : dyes.bpbTBE)}</p>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-slate-100">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Xylene cyanol FF</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Xylene cyanol FF</p>
                   <p className="text-2xl font-bold text-teal-600">{bp(buffer === 'TAE' ? dyes.xcTAE : dyes.xcTBE)}</p>
                 </div>
                 <p className="col-span-2 text-xs text-slate-500">

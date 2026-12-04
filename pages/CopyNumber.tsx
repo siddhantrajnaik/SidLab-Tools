@@ -66,12 +66,12 @@ const CopyNumber: React.FC = () => {
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Stock</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Stock</p>
                   <p className="text-3xl font-bold text-violet-600">{formatScientific(perUl, 3)}</p>
                   <p className="text-xs text-slate-500 mt-1">copies per µL</p>
                 </div>
                 <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">For {formatScientific(safeNum(copiesWanted), 2)} copies</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">For {formatScientific(safeNum(copiesWanted), 2)} copies</p>
                   <p className="text-3xl font-bold text-slate-800">{ngForWanted < 0.01 ? `${(ngForWanted * 1000).toPrecision(3)} pg` : `${ngForWanted.toPrecision(3)} ng`}</p>
                   <p className="text-xs text-slate-500 mt-1">
                     {perUl > 0 ? `${(safeNum(copiesWanted) / perUl).toPrecision(3)} µL of stock` : '—'}
@@ -103,7 +103,7 @@ const CopyNumber: React.FC = () => {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-slate-500 text-xs uppercase tracking-wider">
+                  <thead className="text-slate-500 text-xs">
                     <tr>
                       <th className="py-2 text-left font-semibold">Tube</th>
                       <th className="py-2 text-right font-semibold">Copies/<span className="normal-case">µL</span></th>

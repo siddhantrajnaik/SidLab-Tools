@@ -114,7 +114,7 @@ const AiIllustrator: React.FC = () => {
            <Card title="Settings">
               <div className="space-y-6">
                  <div>
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Style</label>
+                    <label className="text-xs font-medium text-slate-500 mb-2 block">Style</label>
                     <div className="grid grid-cols-2 gap-2">
                         {PRESETS.map(p => (
                             <button
@@ -143,7 +143,7 @@ const AiIllustrator: React.FC = () => {
                  </Select>
 
                  <div className="pt-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 block">Description</label>
+                    <label className="text-xs font-medium text-slate-500 mb-2 block">Description</label>
                     <textarea 
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
@@ -154,7 +154,7 @@ const AiIllustrator: React.FC = () => {
 
                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Your API key</label>
+                        <label className="text-xs font-bold text-slate-500">Your API key</label>
                         <button
                             onClick={() => setShowKey(v => !v)}
                             className="text-[11px] font-bold text-slate-400 hover:text-slate-700"

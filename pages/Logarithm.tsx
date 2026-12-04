@@ -162,7 +162,7 @@ const Logarithm: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader 
-        title="Logarithm calculator" 
+        title="Logarithms" 
         description="Logarithms, antilogs, and pH, pKa and absorbance conversions."
       />
 

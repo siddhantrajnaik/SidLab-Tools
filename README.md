@@ -84,6 +84,6 @@ fixes without a prompt.
 ## Storage
 
 There are no cookies and no server. `localStorage` holds the last inputs of the Dilution and
-Molarity calculators, whether the storage notice was accepted, and the visitor's own Gemini API key if they
+Molarity calculators and the visitor's own Gemini API key if they
 use the AI illustrator. Never put an API key in a `VITE_*` variable; Vite inlines those into
 the public bundle.

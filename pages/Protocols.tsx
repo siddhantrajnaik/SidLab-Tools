@@ -173,7 +173,7 @@ const Protocols: React.FC = () => {
                   <div className={`p-2 rounded-lg ${p.category === 'Protein' ? 'bg-orange-100 text-orange-600' : 'bg-blue-100 text-blue-600'}`}>
                     {p.category === 'Protein' ? <FlaskConical size={20} /> : <TestTubes size={20} />}
                   </div>
-                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">{p.category}</span>
+                  <span className="text-xs font-medium text-slate-500">{p.category}</span>
                </div>
                <h3 className="text-lg font-semibold text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors">{p.title}</h3>
                <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">

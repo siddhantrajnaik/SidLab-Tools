@@ -65,7 +65,7 @@ const NucleicAcid: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Nucleic acid quantification"
+        title="DNA and RNA quantification"
         description="Concentration and purity of DNA or RNA from absorbance readings."
         action={<Button variant="outline" onClick={() => window.print()} icon={<Printer size={16} />}>Print</Button>}
       />
@@ -85,7 +85,7 @@ const NucleicAcid: React.FC = () => {
               </Select>
 
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                <h4 className="font-bold text-slate-800 text-sm uppercase tracking-wide mb-4">Absorbance</h4>
+                <h4 className="font-bold text-slate-800 text-sm mb-4">Absorbance</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <Input label="A₂₆₀" value={a260} onChange={e => setA260(num(e.target.value))} placeholder="e.g. 0.85" />
                   <Input label="A₂₈₀ (opt)" value={a280} onChange={e => setA280(num(e.target.value))} placeholder="purity" />
@@ -120,7 +120,7 @@ const NucleicAcid: React.FC = () => {
             {hasA260 ? (
               <div className="space-y-6">
                 <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                  <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Concentration</p>
+                  <p className="text-sm font-medium text-slate-500 mb-2">Concentration</p>
                   <div className="flex items-baseline">
                     <span className="text-4xl font-bold text-slate-900 mr-2">{concNgUl.toFixed(1)}</span>
                     <span className="text-lg font-medium text-slate-500">ng/µL</span>
@@ -134,7 +134,7 @@ const NucleicAcid: React.FC = () => {
 
                 {(verdict260280 || verdict260230) && (
                   <div className="space-y-3">
-                    <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide">Purity</h4>
+                    <h4 className="font-bold text-slate-900 text-sm">Purity</h4>
                     {verdict260280 && (
                       <div className={`p-4 rounded-2xl border text-sm ${verdict260280.ok ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : 'bg-amber-50 border-amber-100 text-amber-800'}`}>
                         <div className="flex justify-between font-bold mb-1">

@@ -112,7 +112,7 @@ const PhCalculator: React.FC = () => {
   return (
     <div className="space-y-8">
       <PageHeader 
-        title="pH Calculator" 
+        title="pH" 
         description="pH of strong acids and bases, weak acids, and buffers."
       />
 

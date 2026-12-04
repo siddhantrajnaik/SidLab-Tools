@@ -48,7 +48,7 @@ const TransformationEfficiency: React.FC = () => {
           <Card title="Efficiency" className="bg-slate-50">
             <div className="space-y-5">
               <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Transformation efficiency</p>
+                <p className="text-xs font-medium text-slate-500 mb-1">Transformation efficiency</p>
                 <p className="text-4xl font-bold text-cyan-700">{formatScientific(eff, 2)} <span className="text-lg font-medium text-slate-400">cfu/µg</span></p>
               </div>
               <div className="font-mono text-xs text-slate-500 bg-white p-4 rounded-xl border border-slate-100 space-y-1">

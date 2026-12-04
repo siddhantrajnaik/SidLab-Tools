@@ -177,7 +177,7 @@ NCBI style (raw):
                 <div className="flex items-center justify-between">
                      <div className="flex items-center space-x-4">
                          <div className="w-32">
-                             <label className="text-xs font-bold text-slate-400 uppercase mb-1 block">Line wrap</label>
+                             <label className="text-xs font-medium text-slate-500 mb-1 block">Line wrap</label>
                              <Select 
                                 value={wrapLength} 
                                 onChange={(e) => setWrapLength(parseInt(e.target.value))}
@@ -238,11 +238,11 @@ NCBI style (raw):
                     <div className="flex justify-between items-center">
                          <div className="flex space-x-6">
                              <div>
-                                 <div className="text-xs font-bold text-slate-400 uppercase">Sequences</div>
+                                 <div className="text-xs font-medium text-slate-500">Sequences</div>
                                  <div className="text-xl font-bold text-slate-900">{stats.seqs}</div>
                              </div>
                              <div>
-                                 <div className="text-xs font-bold text-slate-400 uppercase">Total bp</div>
+                                 <div className="text-xs font-medium text-slate-500">Total bp</div>
                                  <div className="text-xl font-bold text-slate-900">{stats.bp.toLocaleString()}</div>
                              </div>
                          </div>

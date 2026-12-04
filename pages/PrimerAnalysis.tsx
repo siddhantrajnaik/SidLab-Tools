@@ -507,7 +507,7 @@ const PrimerAnalysis: React.FC = () => {
                                 {analysisTa !== null && (
                                 <div className="flex items-center justify-between bg-white p-6 rounded-2xl border border-slate-200">
                                     <div>
-                                        <div className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Recommended annealing temp</div>
+                                        <div className="text-sm font-medium text-slate-500 mb-1">Recommended annealing temp</div>
                                         <div className="text-4xl font-bold text-slate-900">{analysisTa} °C</div>
                                         {taqTm && (
                                             <div className="text-xs text-slate-500 mt-1">
@@ -558,7 +558,7 @@ const PrimerAnalysis: React.FC = () => {
                                                             : <AlertCircle size={14} className={`mr-1.5 ${s.severity === 'warn' ? 'text-amber-500' : 'text-red-500'}`} />}
                                                         {label}
                                                         {s.involves3Prime && s.severity !== 'ok' && (
-                                                            <span className="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold uppercase">3′ end</span>
+                                                            <span className="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-xs font-bold">3′ end</span>
                                                         )}
                                                     </span>
                                                     <span className="font-mono font-bold text-slate-900">
@@ -609,15 +609,15 @@ const TM_COLOR: Record<'blue' | 'indigo', string> = {
 const PrimerBadge: React.FC<{ p: PrimerResult, color?: 'blue' | 'indigo' }> = ({ p, color = 'blue' }) => (
     <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs grid grid-cols-3 gap-2 mt-2">
         <div>
-            <span className="text-slate-400 block uppercase text-[10px] font-bold">Length</span>
+            <span className="text-slate-500 block text-xs font-medium">Length</span>
             <span className="font-bold text-slate-700">{p.length} bp</span>
         </div>
         <div>
-            <span className="text-slate-400 block uppercase text-[10px] font-bold">GC%</span>
+            <span className="text-slate-500 block text-xs font-medium">GC%</span>
             <span className={`font-bold ${p.gc < 40 || p.gc > 60 ? 'text-orange-500' : 'text-slate-700'}`}>{p.gc.toFixed(1)}%</span>
         </div>
         <div>
-            <span className="text-slate-400 block uppercase text-[10px] font-bold">Tm (NN)</span>
+            <span className="text-slate-500 block text-xs font-medium">Tm (NN)</span>
             <span className={`font-bold ${TM_COLOR[color]}`}>{p.tmNN.toFixed(1)}°C</span>
         </div>
     </div>

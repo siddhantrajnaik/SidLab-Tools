@@ -74,12 +74,12 @@ const EnzymeKinetics: React.FC = () => {
               <div className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"><span className="normal-case">Km</span></p>
+                    <p className="text-xs font-medium text-slate-500 mb-1"><span className="normal-case">Km</span></p>
                     <p className="text-3xl font-bold text-violet-600">{fmt(fit.km)}</p>
                     <p className="text-xs text-slate-500 mt-1">± {fmt(fit.kmSE)} SE · 95% CI {fmt(fit.kmCI[0])} – {fmt(fit.kmCI[1])}</p>
                   </div>
                   <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1"><span className="normal-case">Vmax</span></p>
+                    <p className="text-xs font-medium text-slate-500 mb-1"><span className="normal-case">Vmax</span></p>
                     <p className="text-3xl font-bold text-violet-600">{fmt(fit.vmax)}</p>
                     <p className="text-xs text-slate-500 mt-1">± {fmt(fit.vmaxSE)} SE · 95% CI {fmt(fit.vmaxCI[0])} – {fmt(fit.vmaxCI[1])}</p>
                   </div>

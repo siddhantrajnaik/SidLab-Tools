@@ -7,7 +7,6 @@ const STORED: { key: string; what: string }[] = [
   { key: 'labsuite_dilution_v2', what: 'Your last inputs in the Dilution calculator.' },
   { key: 'labsuite_molarity_v2', what: 'Your last inputs in the Molarity calculator.' },
   { key: 'labsuite_gemini_key', what: 'Your Google AI Studio API key, if you entered one in the AI Illustrator. It is sent only to Google, with each image request.' },
-  { key: 'labsuite_cookie_consent', what: 'That you dismissed the storage notice.' },
 ];
 
 const CookiesPolicy: React.FC = () => {
