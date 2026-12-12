@@ -30,6 +30,10 @@ import Ic50 from './pages/Ic50';
 import PowerSampleSize from './pages/PowerSampleSize';
 import ZFactor from './pages/ZFactor';
 import DetectionLimit from './pages/DetectionLimit';
+import GoldenGate from './pages/GoldenGate';
+import Transfection from './pages/Transfection';
+import Osmolarity from './pages/Osmolarity';
+import Outlier from './pages/Outlier';
 import ImageCredits from './pages/ImageCredits';
 import CookiesPolicy from './pages/CookiesPolicy';
 import AiIllustrator from './pages/AiIllustrator';
@@ -99,6 +103,10 @@ const App: React.FC = () => {
           <Route path="/power" element={<PowerSampleSize />} />
           <Route path="/zfactor" element={<ZFactor />} />
           <Route path="/lod" element={<DetectionLimit />} />
+          <Route path="/goldengate" element={<GoldenGate />} />
+          <Route path="/transfection" element={<Transfection />} />
+          <Route path="/osmolarity" element={<Osmolarity />} />
+          <Route path="/outlier" element={<Outlier />} />
           <Route path="/cookies" element={<CookiesPolicy />} />
           <Route path="/credits" element={<ImageCredits />} />
           <Route path="/ai-image" element={<AiIllustrator />} />

@@ -20,6 +20,26 @@ interface Tool {
 
 const TOOLS: Tool[] = [
   {
+    id: 'goldengate', title: 'Golden Gate assembly set-up', description: 'pmol and volumes for a reaction',
+    path: '/goldengate', art: LigationArt, color: 'indigo',
+    keywords: ['golden gate', 'nebridge', 'bsai', 'bsmbi', 'assembly', 'pggaselect', 'pmol', 'molar ratio', 'type iis', 'cloning']
+  },
+  {
+    id: 'transfection', title: 'Transfection set-up', description: 'Scale a reagent table per well',
+    path: '/transfection', art: SeedingArt, color: 'pink',
+    keywords: ['transfection', 'lipofectamine 3000', 'opti-mem', 'p3000', 'plasmid', 'lipofection', 'well plate', 'reagent', 'thermo']
+  },
+  {
+    id: 'osmolarity', title: 'Osmolarity', description: 'Ideal osmolarity from solutes',
+    path: '/osmolarity', art: PhArt, color: 'teal',
+    keywords: ['osmolarity', 'osmolality', 'vant hoff', 'osmotic coefficient', 'dissociation', 'saline', 'tonicity', 'mosm']
+  },
+  {
+    id: 'outlier', title: 'Outlier test (Grubbs / Dixon)', description: 'Flag a suspect replicate',
+    path: '/outlier', art: QpcrArt, color: 'slate',
+    keywords: ['outlier', 'grubbs', 'dixon q', 'replicate', 'reject', 'suspect value', 'standard deviation', 'significance']
+  },
+  {
     id: 'gibson', title: 'HiFi / Gibson assembly set-up', description: 'pmol, ng and µL per fragment',
     path: '/gibson', art: LigationArt, color: 'indigo',
     keywords: ['gibson', 'nebuilder', 'hifi', 'assembly', 'pmol', 'fragment', 'vector', 'insert', 'overlap', 'cloning']
@@ -359,11 +379,11 @@ const ART_PALETTE: Record<string, { accent: string; tint: string }> = {
 
 // Grouped by what you are doing at the bench. Every tool id appears exactly once.
 const GROUPS: { title: string; ids: string[] }[] = [
-  { title: 'Solutions and buffers', ids: ['molarity', 'dilution', 'percent', 'molweight', 'buffers', 'ph', 'antibiotics', 'oops', 'serial', 'liquidstock', 'ionic'] },
-  { title: 'DNA, RNA and PCR', ids: ['primers', 'qpcr', 'nucleic', 'oligo', 'copynumber', 'ligation', 'restriction', 'seqtools', 'fasta', 'gibson', 'digest'] },
+  { title: 'Solutions and buffers', ids: ['molarity', 'dilution', 'percent', 'molweight', 'buffers', 'ph', 'antibiotics', 'oops', 'serial', 'liquidstock', 'ionic', 'osmolarity'] },
+  { title: 'DNA, RNA and PCR', ids: ['primers', 'qpcr', 'nucleic', 'oligo', 'copynumber', 'ligation', 'restriction', 'seqtools', 'fasta', 'gibson', 'digest', 'goldengate'] },
   { title: 'Proteins and gels', ids: ['protein', 'proteinprops', 'sds', 'agarose', 'ammsulfate', 'stdcurve', 'gelload'] },
-  { title: 'Cells and bacteria', ids: ['cellcount', 'seeding', 'growth', 'transformation', 'titer', 'tcid50', 'ic50'] },
-  { title: 'Analysis and general', ids: ['kinetics', 'log', 'decay', 'centrifuge', 'timer', 'protocols', 'ai-image', 'power', 'zfactor', 'lod'] },
+  { title: 'Cells and bacteria', ids: ['cellcount', 'seeding', 'growth', 'transformation', 'titer', 'tcid50', 'ic50', 'transfection'] },
+  { title: 'Analysis and general', ids: ['kinetics', 'log', 'decay', 'centrifuge', 'timer', 'protocols', 'ai-image', 'power', 'zfactor', 'lod', 'outlier'] },
 ];
 
 const COLOR_MAP = {
