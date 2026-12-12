@@ -108,8 +108,6 @@ export function fitStandards(raw: Point[], model: Model, subtractBlank: boolean)
       const xv = -bq / (2 * aq);
       if (xv > fit.concMin && xv < fit.concMax) warnings.push('The fitted curve turns over inside the standard range, so absorbance does not rise steadily with concentration. Drop the top standard(s) or use the linear fit.');
     }
-  } else if (n >= 3) {
-    // Stage-wise curvature check is left to the user; R² and the residual SD are shown.
   }
   return { fit };
 }
@@ -135,7 +133,7 @@ export function readUnknown(fit: Fit, abs: number, dilution = 1): Reading {
     const [c, b, a] = fit.coeffs;
     if (a === 0) x = b === 0 ? undefined : (y - c) / b;
     else {
-      const disc = b * b - 4 * a * (y - c);
+      const disc = b * b - 4 * a * (c - y);
       if (disc >= 0) {
         const s = Math.sqrt(disc);
         const roots = [(-b + s) / (2 * a), (-b - s) / (2 * a)];
