@@ -19,7 +19,9 @@ const Outlier: React.FC = () => {
 
   const cells = parseCells(text);
   const values = cells.filter((c): c is number => c !== null);
-  const skipped = cells.length - values.length;
+  // parseCells returns null for a blank line too; only count cells that had text but
+  // were not a number, so a stray blank line is not reported as a dropped value.
+  const skipped = text.split(/\r?\n/).filter(l => l.trim() !== '' && !Number.isFinite(Number(l.trim().replace(/,/g, '')))).length;
 
   const stats = describe(values);
   const g = grubbs(values, alpha);

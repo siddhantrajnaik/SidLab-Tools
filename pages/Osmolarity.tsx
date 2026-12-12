@@ -94,7 +94,7 @@ const Osmolarity: React.FC = () => {
                     {result.estimatedMosmolality !== null ? (
                       <>
                         <p className="text-3xl font-bold text-slate-800">{formatScientific(result.estimatedMosmolality, 1)}</p>
-                        <p className="text-xs text-slate-500 mt-1"><span className="normal-case">mOsm/kg</span>, approximate</p>
+                        <p className="text-xs text-slate-500 mt-1"><span className="normal-case">mOsm/kg</span>, approximate (molar ≈ molal in dilute solution)</p>
                       </>
                     ) : (
                       <>

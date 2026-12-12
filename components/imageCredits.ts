@@ -259,5 +259,117 @@ export const IMAGE_CREDITS: ImageCredit[] = [
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Bacterial_culture.jpg"
+  },
+  {
+    "id": "serial",
+    "file": "Smartphone colorimetry – 96-well microplate with serial dilutions of coloured solutions.jpg",
+    "author": "Mdc-science",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Smartphone_colorimetry_%E2%80%93_96-well_microplate_with_serial_dilutions_of_coloured_solutions.jpg"
+  },
+  {
+    "id": "ionic",
+    "file": "Sodium chloride crystals.jpg",
+    "author": "Stanislav.nevyhosteny",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sodium_chloride_crystals.jpg"
+  },
+  {
+    "id": "ammsulfate",
+    "file": "Ammonium sulfate (cropped).jpg",
+    "author": "Bernanke's Crossbow",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Ammonium_sulfate_(cropped).jpg"
+  },
+  {
+    "id": "gelload",
+    "file": "Loading DNA sample into to agarose gel electrophoresis.jpg",
+    "author": "26Isabella, Eijkman Institute for Molecular Biology, Indonesia",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loading_DNA_sample_into_to_agarose_gel_electrophoresis.jpg"
+  },
+  {
+    "id": "titer",
+    "file": "Plaque assay macro.jpg",
+    "author": "Y tambe",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Plaque_assay_macro.jpg"
+  },
+  {
+    "id": "tcid50",
+    "file": "MTT Plate.jpg",
+    "author": "Shinryuu",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:MTT_Plate.jpg"
+  },
+  {
+    "id": "ic50",
+    "file": "DoseResponse.png",
+    "author": "Pronchik",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:DoseResponse.png"
+  },
+  {
+    "id": "zfactor",
+    "file": "Sterile 24-Well Cell Culture Plate Used in Laboratory Research.jpg",
+    "author": "Gannu03",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sterile_24-Well_Cell_Culture_Plate_Used_in_Laboratory_Research.jpg"
+  },
+  {
+    "id": "lod",
+    "file": "Calibration curve.png",
+    "author": "Kkmurray",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Calibration_curve.png"
+  },
+  {
+    "id": "gibson",
+    "file": "PCR tubes.png",
+    "author": "Madprime",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:PCR_tubes.png"
+  },
+  {
+    "id": "digest",
+    "file": "Laboratory microcentrifuge tubes and pipette tips 02.jpg",
+    "author": "Gannu03",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Laboratory_microcentrifuge_tubes_and_pipette_tips_02.jpg"
+  },
+  {
+    "id": "liquidstock",
+    "file": "Polyethylene Glycol 400 (PEG-400) Reagent Bottle.jpg",
+    "author": "Serhii Tsykunkov",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Polyethylene_Glycol_400_(PEG-400)_Reagent_Bottle.jpg"
+  },
+  {
+    "id": "goldengate",
+    "file": "Thermal cycler for PCR.jpg",
+    "author": "Juan Carlos Fonseca Mata",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Thermal_cycler_for_PCR.jpg"
+  },
+  {
+    "id": "transfection",
+    "file": "Cell Culture in a tiny Petri dish (cropped).jpg",
+    "author": "kaibara87",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cell_Culture_in_a_tiny_Petri_dish_(cropped).jpg"
   }
 ];

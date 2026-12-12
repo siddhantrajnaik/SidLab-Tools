@@ -102,6 +102,8 @@ export const osmolarity = (components: Component[]): OsmResult => {
     return {
       name: c.name, concM: c.concM, i: c.i, idealOsmol,
       phi: hasPhi ? c.phi : undefined,
+      // phi is a molal coefficient applied to a molar concentration; the two agree in dilute
+      // aqueous solution (mol/L approx mol/kg), which is why the UI marks this approximate.
       osmolalityContribution: hasPhi ? idealOsmol * (c.phi as number) : undefined,
     };
   });
