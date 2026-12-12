@@ -44,7 +44,7 @@ describe("Z'-factor", () => {
   it('bands', () => {
     expect(zBand(1)).toBe('ideal');
     expect(zBand(0.5)).toBe('excellent');
-    expect(zBand(0.4999)).toBe('marginal');
+    expect(zBand(0.4999)).toBe('weak');
     expect(zBand(0)).toBe('yes/no');
     expect(zBand(-0.1)).toBe('overlap');
   });

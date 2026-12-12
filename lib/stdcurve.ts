@@ -21,10 +21,14 @@ export function parseRows(text: string, minCols: number, maxCols = minCols): Par
   const skipped: number[] = [];
   text.split(/\r?\n/).forEach((line, idx) => {
     if (line.trim() === '') return;
-    const cells = line.trim().split(/[\t,; ]+/).map(c => (c === '' ? NaN : Number(c)));
-    const nums = cells.slice(0, maxCols);
-    if (nums.length < minCols || nums.slice(0, minCols).some(n => !Number.isFinite(n))) { skipped.push(idx + 1); return; }
-    rows.push(nums.filter(n => Number.isFinite(n)));
+    const t = line.trim();
+    // "0,115" is a decimal comma or a thousands separator; reading it as two numbers would
+    // turn an absorbance into a dilution factor, so it is reported rather than guessed.
+    const cells = /^[-+]?\d+,\d+$/.test(t) ? [NaN] : t.split(/[\t,; ]+/).map(c => (c === '' ? NaN : Number(c)));
+    // Every cell present must be a number, and there may be no more than maxCols of them:
+    // "0.69 1:10" must not be read as an undiluted 0.69.
+    if (cells.length < minCols || cells.length > maxCols || cells.some(n => !Number.isFinite(n))) { skipped.push(idx + 1); return; }
+    rows.push(cells);
   });
   return { rows, skipped };
 }
@@ -80,13 +84,18 @@ export function fitStandards(raw: Point[], model: Model, subtractBlank: boolean)
   if (points.length < k) return { error: `A ${model} fit needs at least ${k} different standard concentrations.` };
 
   // Normal equations for y = sum c_j x^j.
+  // Solved in units of the largest standard, so the singularity test does not depend on
+  // whether the concentrations were entered in mg/mL, µg/mL or mol/L; coefficients are
+  // converted back below.
+  const scale = Math.max(...points.map(p => Math.abs(p.conc))) || 1;
   const A: number[][] = [], b: number[] = [];
   for (let i = 0; i < k; i++) {
     A.push([]);
-    for (let j = 0; j < k; j++) A[i].push(points.reduce((s, p) => s + p.conc ** (i + j), 0));
-    b.push(points.reduce((s, p) => s + p.abs * p.conc ** i, 0));
+    for (let j = 0; j < k; j++) A[i].push(points.reduce((s, p) => s + (p.conc / scale) ** (i + j), 0));
+    b.push(points.reduce((s, p) => s + p.abs * (p.conc / scale) ** i, 0));
   }
-  const coeffs = solve(A, b);
+  const scaled = solve(A, b);
+  const coeffs = scaled && scaled.map((c, j) => c / scale ** j);
   if (!coeffs) return { error: 'The standards cannot be fitted (check for repeated or missing concentrations).' };
 
   const n = points.length;

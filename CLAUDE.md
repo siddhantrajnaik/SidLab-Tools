@@ -26,6 +26,11 @@ already in the water, lithium's atomic weight 0.4% high, "MgCl2 6H2O" parsed as 
 (964 g/mol), 0.0123 displayed as "0.01", a unit change relabelling a result instead of
 converting it, and an "Undetermined" qPCR well shifting every later Cq up a row.
 
+**Fit in scaled units, and never average in a zero that is not a measurement.** The
+standard-curve solver rejected valid standards entered in mg/mL because its singularity test
+was absolute; a plaque dilution with no plaques halved a stock titer when averaged in.
+Pasted text that is ambiguous ("0,115", "0.69 1:10") is reported as skipped, never guessed.
+
 **A vendor's annealing rule belongs to the vendor's Tm calculator.** Taq's Tm − 5 is applied
 to a Tm without the Mg²⁺ term, which is how NEB computes it; applied to the Mg²⁺-adjusted
 Tm it read 5 °C high. Thermo's Phusion rule is stated for its own "modified Breslauer"
@@ -84,6 +89,11 @@ lib/            pure, tested calculation modules — no React
   decay.ts      DDEP half-lives, decay and decay-correction, dates
   transformation.ts  cfu/µg, checked against NEB's and Thermo's worked examples
   kinetics.ts   Michaelis-Menten nonlinear fit with SEs (matches SciPy), Lineweaver-Burk
+  gibson.ts digest.ts   NEB HiFi assembly amounts; restriction-digest volumes and glycerol check
+  titer.ts tcid50.ts ic50.ts   plaque titer and MOI; Reed-Muench / Spearman-Kärber; 4PL fit
+  ammsulfate.ts stdcurve.ts gelload.ts   Wingfield saturation equation; Bradford/BCA fit; lane loading
+  serial.ts liquidstock.ts ionic.ts   serial dilutions; molarity of liquid reagents; Davies ionic strength
+  power.ts zfactor.ts lod.ts   t-test sample size (exact noncentral t); Z′; ICH Q2 LOD/LOQ
   *.test.ts     vitest, asserting published reference values
 pages/          one component per tool; UI only, imports the maths from lib/
 components/     UI.tsx (Card/Input/Button/Select), ToolArt.tsx, ScienceIcons.tsx, Layout

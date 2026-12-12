@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { plaqueTiter, meanTiter, virusVolumeMl, poissonFractions } from './titer';
+import { plaqueTiter, stockTiter, meanTiter, virusVolumeMl, poissonFractions } from './titer';
 
 describe('plaque titer', () => {
   it('42, 38, 47 plaques at 10^-5 with 0.1 mL is 4.2333e7 PFU/mL', () => {
@@ -36,5 +36,17 @@ describe('MOI', () => {
   it('Poisson fractions: MOI 5 infects 99.326%, MOI 0.1 has 0.4679% with two or more', () => {
     expect(poissonFractions(5).atLeast1).toBeCloseTo(0.9932620530009145, 12);
     expect(poissonFractions(0.1).atLeast2).toBeCloseTo(0.004678840160444522, 12);
+  });
+});
+
+describe('stock titer across dilutions', () => {
+  it('leaves out a dilution with no plaques instead of averaging in a zero', () => {
+    // 10^-5: 42, 38, 47 -> 4.233e7 PFU/mL at 0.1 mL. 10^-7: no plaques (over-diluted).
+    // Averaging the zero in halved the stock titer and doubled the virus volume for an MOI.
+    const a = plaqueTiter({ logDilution: -5, counts: [42, 38, 47], volumeMl: 0.1 })!;
+    const b = plaqueTiter({ logDilution: -7, counts: [0, 0, 0], volumeMl: 0.1 })!;
+    expect(stockTiter([a, b])).toBeCloseTo(a.pfuPerMl, 6);
+    expect(stockTiter([b])).toBeNull();
+    expect(stockTiter([])).toBeNull();
   });
 });

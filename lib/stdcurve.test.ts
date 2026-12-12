@@ -107,3 +107,30 @@ describe('parseRows', () => {
     expect(r.rows).toEqual([[0.5], [0.6, 10]]);
   });
 });
+
+describe('scale of the concentration units', () => {
+  const pts = (k: number): Point[] => [0.1, 0.2, 0.4, 0.6, 0.8, 1].map(c => ({ conc: c * k, abs: 0.05 + 0.9 * c - 0.2 * c * c }));
+  it.each(['linear', 'quadratic'] as const)('fits %s standards in mg/mL or in mol/L alike', model => {
+    const ref = fitStandards(pts(1), model, false).fit!;
+    for (const k of [1e-3, 1e-6, 1e3]) {
+      const f = fitStandards(pts(k), model, false);
+      expect(f.error).toBeUndefined();
+      expect(f.fit!.r2).toBeCloseTo(ref.r2, 9);
+      expect(f.fit!.coeffs[0]).toBeCloseTo(ref.coeffs[0], 9);
+      expect(f.fit!.coeffs[1] * k).toBeCloseTo(ref.coeffs[1], 6);
+    }
+  });
+});
+
+describe('parseRows ambiguity', () => {
+  it('reports a malformed extra column instead of reading the line as undiluted', () => {
+    expect(parseRows('0.690 1:10\n0.5 4', 1, 2).skipped).toEqual([1]);
+    expect(parseRows('0.690 1:10\n0.5 4', 1, 2).rows).toEqual([[0.5, 4]]);
+  });
+  it('reports a decimal comma instead of splitting it into two numbers', () => {
+    expect(parseRows('0,115\n0.2 5', 1, 2).skipped).toEqual([1]);
+  });
+  it('reports a line with more columns than allowed', () => {
+    expect(parseRows('125 0.1 7', 2).skipped).toEqual([1]);
+  });
+});

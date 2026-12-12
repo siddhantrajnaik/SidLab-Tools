@@ -16,6 +16,20 @@ import Logarithm from './pages/Logarithm';
 import LabTimer from './pages/LabTimer';
 import FastaCleaner from './pages/FastaCleaner';
 import RestrictionFinder from './pages/RestrictionFinder';
+import Gibson from './pages/Gibson';
+import Digest from './pages/Digest';
+import SerialDilution from './pages/SerialDilution';
+import LiquidStock from './pages/LiquidStock';
+import IonicStrength from './pages/IonicStrength';
+import AmmoniumSulfate from './pages/AmmoniumSulfate';
+import StandardCurve from './pages/StandardCurve';
+import GelLoading from './pages/GelLoading';
+import Titer from './pages/Titer';
+import Tcid50 from './pages/Tcid50';
+import Ic50 from './pages/Ic50';
+import PowerSampleSize from './pages/PowerSampleSize';
+import ZFactor from './pages/ZFactor';
+import DetectionLimit from './pages/DetectionLimit';
 import ImageCredits from './pages/ImageCredits';
 import CookiesPolicy from './pages/CookiesPolicy';
 import AiIllustrator from './pages/AiIllustrator';
@@ -71,6 +85,20 @@ const App: React.FC = () => {
           <Route path="/timer" element={<LabTimer />} />
           <Route path="/fasta" element={<FastaCleaner />} />
           <Route path="/restriction" element={<RestrictionFinder />} />
+          <Route path="/gibson" element={<Gibson />} />
+          <Route path="/digest" element={<Digest />} />
+          <Route path="/serial" element={<SerialDilution />} />
+          <Route path="/liquidstock" element={<LiquidStock />} />
+          <Route path="/ionic" element={<IonicStrength />} />
+          <Route path="/ammsulfate" element={<AmmoniumSulfate />} />
+          <Route path="/stdcurve" element={<StandardCurve />} />
+          <Route path="/gelload" element={<GelLoading />} />
+          <Route path="/titer" element={<Titer />} />
+          <Route path="/tcid50" element={<Tcid50 />} />
+          <Route path="/ic50" element={<Ic50 />} />
+          <Route path="/power" element={<PowerSampleSize />} />
+          <Route path="/zfactor" element={<ZFactor />} />
+          <Route path="/lod" element={<DetectionLimit />} />
           <Route path="/cookies" element={<CookiesPolicy />} />
           <Route path="/credits" element={<ImageCredits />} />
           <Route path="/ai-image" element={<AiIllustrator />} />

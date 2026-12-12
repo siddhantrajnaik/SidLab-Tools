@@ -42,7 +42,15 @@ export const plaqueTiter = (row: PlaqueRow): PlaqueResult | null => {
   };
 };
 
-/** Mean of the per-dilution titers of the rows given (rows with no plaques are left out by the caller). */
+/**
+ * Stock titer from several dilutions: the mean of the dilutions that had plaques. A dilution
+ * with none is over-diluted, not a measurement of zero, so it is left out; averaging it in
+ * halved the titer of a stock with one countable and one empty dilution.
+ */
+export const stockTiter = (results: PlaqueResult[]): number | null =>
+  meanTiter(results.filter(r => r.totalPlaques > 0).map(r => r.pfuPerMl));
+
+/** Plain mean of per-dilution titers. */
 export const meanTiter = (titers: number[]): number | null =>
   titers.length ? titers.reduce((a, b) => a + b, 0) / titers.length : null;
 

@@ -7,7 +7,7 @@ import { parseReplicates, zPrime, summarize, Band } from '../lib/zfactor';
 const BAND_TEXT: Record<Band, string> = {
   ideal: 'Ideal',
   excellent: 'Excellent: 1 > Z′ ≥ 0.5',
-  marginal: 'Marginal: 0.5 > Z′ > 0',
+  weak: 'Weak separation: 0.5 > Z′ > 0',
   'yes/no': 'Z′ = 0: a yes/no type assay',
   overlap: 'Z′ < 0: the control distributions overlap; screening is essentially impossible',
 };

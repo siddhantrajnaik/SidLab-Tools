@@ -9,7 +9,9 @@
  * most 1. The 3 is the number of standard deviations kept on each side of the separation band.
  * Interpretation bands follow the table in that paper as reproduced on
  * https://en.wikipedia.org/wiki/Z-factor (the paper's own table was not retrievable
- * here): 1 > Z' ≥ 0.5 excellent, 0.5 > Z' > 0 marginal, Z' = 0 yes/no, Z' < 0 overlap.
+ * here): 1 > Z' ≥ 0.5 excellent, 0.5 > Z' > 0 weak, Z' = 0 yes/no, Z' < 0 overlap.
+ * The cut-offs (1, 0.5, 0, below 0) are the commonly quoted ones; the exact wording of the
+ * paper's labels for the middle band has not been checked, so the page names it by its range.
  * Others quote different cut-offs (e.g. 0.7 or 0.9 for "excellent"); those are not from Zhang.
  *
  * Standard deviation is the sample SD (n − 1 denominator); SEM = SD/√n; CV% = 100 SD/|mean|.
@@ -35,10 +37,10 @@ export const parseReplicates = (text: string) => {
   return { values, skipped: cells.length - values.length };
 };
 
-export type Band = 'ideal' | 'excellent' | 'marginal' | 'yes/no' | 'overlap';
+export type Band = 'ideal' | 'excellent' | 'weak' | 'yes/no' | 'overlap';
 
 export const zBand = (z: number): Band =>
-  z === 1 ? 'ideal' : z >= 0.5 ? 'excellent' : z > 0 ? 'marginal' : z === 0 ? 'yes/no' : 'overlap';
+  z === 1 ? 'ideal' : z >= 0.5 ? 'excellent' : z > 0 ? 'weak' : z === 0 ? 'yes/no' : 'overlap';
 
 export interface ZResult {
   positive: Summary; negative: Summary;

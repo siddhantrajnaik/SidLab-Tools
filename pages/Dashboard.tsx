@@ -20,6 +20,76 @@ interface Tool {
 
 const TOOLS: Tool[] = [
   {
+    id: 'gibson', title: 'HiFi / Gibson assembly set-up', description: 'pmol, ng and µL per fragment',
+    path: '/gibson', art: LigationArt, color: 'indigo',
+    keywords: ['gibson', 'nebuilder', 'hifi', 'assembly', 'pmol', 'fragment', 'vector', 'insert', 'overlap', 'cloning']
+  },
+  {
+    id: 'digest', title: 'Restriction digest set-up', description: 'Enzyme, buffer, DNA and glycerol check',
+    path: '/digest', art: ScissorsArt, color: 'pink',
+    keywords: ['restriction', 'digest', 'enzyme', 'units', 'glycerol', 'star activity', 'nebuffer', '10x buffer', 'volumes']
+  },
+  {
+    id: 'serial', title: 'Serial dilution', description: 'Fixed-fold series in any unit',
+    path: '/serial', art: DilutionArt, color: 'blue',
+    keywords: ['serial dilution', 'dilution series', 'fold', 'log dilution', 'half-log', 'transfer volume', 'diluent', 'standards', 'titration']
+  },
+  {
+    id: 'liquidstock', title: 'Liquid reagent stock', description: 'Molarity of a liquid; mL for 1 M',
+    path: '/liquidstock', art: MolarityArt, color: 'emerald',
+    keywords: ['stock solution', 'concentrated acid', 'hcl 37%', 'density', 'percent purity', 'w/w to molarity', 'molality', 'ml per litre', 'acetic acid']
+  },
+  {
+    id: 'ionic', title: 'Ionic strength', description: 'Ionic strength and Davies activity',
+    path: '/ionic', art: PhArt, color: 'teal',
+    keywords: ['ionic strength', 'activity coefficient', 'davies', 'debye-huckel']
+  },
+  {
+    id: 'ammsulfate', title: 'Ammonium sulfate precipitation', description: 'Solid (NH₄)₂SO₄ for % saturation',
+    path: '/ammsulfate', art: ProteinArt, color: 'orange',
+    keywords: ['ammonium sulfate', 'salting out', 'precipitation', 'saturation', 'protein purification', 'fractionation']
+  },
+  {
+    id: 'stdcurve', title: 'Standard curve', description: 'Bradford/BCA fit and unknowns',
+    path: '/stdcurve', art: ProteinPropsArt, color: 'blue',
+    keywords: ['standard curve', 'bradford', 'bca', 'bsa standards', 'absorbance', 'linear regression', 'quadratic fit', 'r2', 'protein assay', 'interpolation']
+  },
+  {
+    id: 'gelload', title: 'Gel loading', description: 'Sample, buffer and water per lane',
+    path: '/gelload', art: GelArt, color: 'red',
+    keywords: ['gel loading', 'western blot', 'sds-page', 'laemmli', 'sample buffer', 'µg per lane', '4x', '2x', '5x', 'equal loading', 'normalisation']
+  },
+  {
+    id: 'titer', title: 'Viral titer and MOI', description: 'PFU/mL and virus volume for MOI',
+    path: '/titer', art: CellArt, color: 'lime',
+    keywords: ['plaque assay', 'pfu', 'viral titer', 'moi', 'multiplicity of infection', 'virus volume', 'infection', 'plaque forming units']
+  },
+  {
+    id: 'tcid50', title: 'TCID50 titration', description: 'Reed-Muench / Spearman-Kärber',
+    path: '/tcid50', art: TransformationArt, color: 'cyan',
+    keywords: ['tcid50', 'reed-muench', 'spearman-karber', 'endpoint dilution', 'virus titration', 'ld50', '50% endpoint', 'infectious dose']
+  },
+  {
+    id: 'ic50', title: 'IC50 dose-response', description: 'IC50/EC50 from a 4-parameter fit',
+    path: '/ic50', art: KineticsArt, color: 'purple',
+    keywords: ['ic50', 'ec50', 'dose response', 'four parameter logistic', '4pl', 'hill slope', 'curve fit', 'inhibition', 'potency']
+  },
+  {
+    id: 'power', title: 'Sample size and power', description: 'Replicates per group, t-test',
+    path: '/power', art: LogArt, color: 'slate',
+    keywords: ['power', 'sample size', 't-test', 'effect size', 'cohen', 'replicates', 'n per group', 'noncentral t']
+  },
+  {
+    id: 'zfactor', title: 'Z′-factor and replicate statistics', description: 'Z′, S/B, mean, SD, SEM, CV',
+    path: '/zfactor', art: QpcrArt, color: 'violet',
+    keywords: ['z-factor', 'z prime', 'plate assay', 'hts', 'signal to background', 'cv', 'sem', 'standard deviation', 'controls', 'assay quality']
+  },
+  {
+    id: 'lod', title: 'Detection and quantitation limit', description: 'LOD and LOQ from a curve (ICH)',
+    path: '/lod', art: LogArt, color: 'indigo',
+    keywords: ['lod', 'loq', 'limit of detection', 'limit of quantitation', 'ich q2', 'calibration curve', 'validation', 'sensitivity']
+  },
+  {
     id: 'copynumber', title: 'Copy number', description: 'Copies ↔ ng & qPCR standards',
     path: '/copynumber', art: CopyNumberArt, color: 'violet',
     keywords: ['copy number', 'copies', 'qpcr standard', 'standard curve', 'plasmid', 'avogadro', 'ng to copies', 'serial dilution', 'gene copies']
@@ -289,11 +359,11 @@ const ART_PALETTE: Record<string, { accent: string; tint: string }> = {
 
 // Grouped by what you are doing at the bench. Every tool id appears exactly once.
 const GROUPS: { title: string; ids: string[] }[] = [
-  { title: 'Solutions and buffers', ids: ['molarity', 'dilution', 'percent', 'molweight', 'buffers', 'ph', 'antibiotics', 'oops'] },
-  { title: 'DNA, RNA and PCR', ids: ['primers', 'qpcr', 'nucleic', 'oligo', 'copynumber', 'ligation', 'restriction', 'seqtools', 'fasta'] },
-  { title: 'Proteins and gels', ids: ['protein', 'proteinprops', 'sds', 'agarose'] },
-  { title: 'Cells and bacteria', ids: ['cellcount', 'seeding', 'growth', 'transformation'] },
-  { title: 'Analysis and general', ids: ['kinetics', 'log', 'decay', 'centrifuge', 'timer', 'protocols', 'ai-image'] },
+  { title: 'Solutions and buffers', ids: ['molarity', 'dilution', 'percent', 'molweight', 'buffers', 'ph', 'antibiotics', 'oops', 'serial', 'liquidstock', 'ionic'] },
+  { title: 'DNA, RNA and PCR', ids: ['primers', 'qpcr', 'nucleic', 'oligo', 'copynumber', 'ligation', 'restriction', 'seqtools', 'fasta', 'gibson', 'digest'] },
+  { title: 'Proteins and gels', ids: ['protein', 'proteinprops', 'sds', 'agarose', 'ammsulfate', 'stdcurve', 'gelload'] },
+  { title: 'Cells and bacteria', ids: ['cellcount', 'seeding', 'growth', 'transformation', 'titer', 'tcid50', 'ic50'] },
+  { title: 'Analysis and general', ids: ['kinetics', 'log', 'decay', 'centrifuge', 'timer', 'protocols', 'ai-image', 'power', 'zfactor', 'lod'] },
 ];
 
 const COLOR_MAP = {
