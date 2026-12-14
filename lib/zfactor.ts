@@ -7,11 +7,11 @@
  *     Z' = 1 − 3(σp + σn) / |μp − μn|
  * using the positive-control and negative-control means and standard deviations. Z' can be at
  * most 1. The 3 is the number of standard deviations kept on each side of the separation band.
- * Interpretation bands follow the table in that paper as reproduced on
- * https://en.wikipedia.org/wiki/Z-factor (the paper's own table was not retrievable
- * here): 1 > Z' ≥ 0.5 excellent, 0.5 > Z' > 0 weak, Z' = 0 yes/no, Z' < 0 overlap.
- * The cut-offs (1, 0.5, 0, below 0) are the commonly quoted ones; the exact wording of the
- * paper's labels for the middle band has not been checked, so the page names it by its range.
+ * Interpretation bands use the cut-offs (1, 0.5, 0, below 0) from the table on
+ * https://en.wikipedia.org/wiki/Z-factor, which that page describes as a modification of
+ * Zhang's Table 1: 1 > Z' ≥ 0.5 excellent, 0.5 > Z' > 0 weak, Z' = 0 yes/no, Z' < 0 overlap.
+ * Zhang's paper was not retrievable to confirm its exact labels, so the page names the
+ * middle band by its range rather than repeating Wikipedia's "marginal".
  * Others quote different cut-offs (e.g. 0.7 or 0.9 for "excellent"); those are not from Zhang.
  *
  * Standard deviation is the sample SD (n − 1 denominator); SEM = SD/√n; CV% = 100 SD/|mean|.

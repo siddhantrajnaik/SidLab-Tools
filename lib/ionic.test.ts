@@ -29,7 +29,7 @@ describe('Davies equation, A = 0.509', () => {
     expect(DAVIES_A_25C).toBe(0.509);
   });
   // Hand values (python3): 10^(-0.509 z² (√I/(1+√I) − 0.3 I))
-  it('γ(z=1) at I = 0.1 is 0.7816, close to measured NaCl γ± = 0.778 at 0.1 m (Robinson & Stokes)', () => {
+  it('γ(z=1) at I = 0.1 is 0.7816, close to measured NaCl γ± = 0.778 at 0.1 m (Robinson & Stokes, Electrolyte Solutions, App. 8.10)', () => {
     expect(daviesGamma(1, 0.1)).toBeCloseTo(0.78159, 4);
     expect(Math.abs(daviesGamma(1, 0.1) - 0.778) / 0.778).toBeLessThan(0.02);
   });

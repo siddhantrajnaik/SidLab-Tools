@@ -95,7 +95,9 @@ const Digest: React.FC = () => {
                 <Info className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0 text-slate-400" />
                 <p>
                   One unit digests 1 µg of substrate DNA in 50 µL in 60 minutes (NEB's definition), so a plasmid or a site-poor
-                  substrate can need more. Glycerol carried in with the DNA solution is not counted. Source: NEB, Optimizing Restriction Endonuclease Reactions and Star Activity guidelines.
+                  substrate can need more. Glycerol carried in with the DNA solution is not counted. NEB's own example of the
+                  glycerol trap: 1 µL each of two enzymes in a 20 µL double digest is already 5% glycerol, which is why NEB
+                  recommends a 50 µL reaction and as few units as will fully cut. Source: NEB, Optimizing Restriction Endonuclease Reactions and Star Activity guidelines.
                 </p>
               </div>
             </div>

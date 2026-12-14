@@ -3,7 +3,8 @@
 //   I = ½ Σ cᵢ zᵢ²                     (Lewis & Randall 1921; Atkins, Physical Chemistry)
 //   log10 γ = −A z² ( √I / (1 + √I) − 0.3 I )   (Davies 1962, Ion Association,
 //                                       Butterworths, London, pp. 37–53)
-// A = 0.509 (mol/kg)^-1/2 at 25 °C, the Debye–Hückel limiting-law slope for water.
+// A = 0.509 (mol/kg)^-1/2 at 25 °C: the Debye–Hückel slope for the base-10 (log10) form in
+// water, as given in the Debye–Hückel article (en.wikipedia.org/wiki/Debye–Hückel_equation).
 // The Davies equation is an empirical extension of Debye–Hückel for I up to about 0.5 M;
 // for 1:1 electrolytes it is within about 2 % at 0.1 M and it is poorer for multiply
 // charged ions and where ion pairs form (Mg²⁺/SO₄²⁻, phosphate with divalent cations).

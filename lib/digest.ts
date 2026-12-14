@@ -3,8 +3,10 @@
 // usage guideline (https://www.neb.com/en/tools-and-resources/usage-guidelines/star-activity).
 //   Typical reaction: 1 ug DNA, 5 uL 10X NEBuffer, 10 units enzyme (usually 1 uL), 50 uL total, 1 h.
 //   Unit definition: the enzyme that fully digests 1 ug of substrate DNA in 50 uL in 60 minutes.
-//   Star activity can result from glycerol above 5% v/v. NEB enzymes are supplied in 50% glycerol,
-//   so the enzyme must stay at or under 10% of the reaction volume.
+//   Star activity can result from glycerol above 5% v/v (NEB, Star Activity). NEB enzymes are
+//   supplied in 50% glycerol, so the enzyme must stay at or under 10% of the reaction volume
+//   (10% x 50% = 5%). NEB's own example: 1 uL each of two enzymes in a 20 uL double digest is
+//   already 5% glycerol, which is why NEB recommends a 50 uL reaction and as few units as possible.
 export const MAX_GLYCEROL_PCT = 5;
 export const NEB_STORAGE_GLYCEROL_PCT = 50;
 export const BUFFER_FOLD = 10;
