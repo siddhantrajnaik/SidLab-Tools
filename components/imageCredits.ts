@@ -371,5 +371,37 @@ export const IMAGE_CREDITS: ImageCredit[] = [
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Cell_Culture_in_a_tiny_Petri_dish_(cropped).jpg"
+  },
+  {
+    "id": "stdcurve",
+    "file": "Bradford protein assay.jpg",
+    "author": "Helito",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bradford_protein_assay.jpg"
+  },
+  {
+    "id": "osmolarity",
+    "file": "Close-up of a Clifton nanolitre osmometer controller showing the controls and readout.jpg",
+    "author": "Pcziko at English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_a_Clifton_nanolitre_osmometer_controller_showing_the_controls_and_readout.jpg"
+  },
+  {
+    "id": "power",
+    "file": "Statistical Power.JPG",
+    "author": "Vkulikov",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Statistical_Power.JPG"
+  },
+  {
+    "id": "outlier",
+    "file": "Boxplot with outlier.png",
+    "author": "Ever.chae",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Boxplot_with_outlier.png"
   }
 ];
