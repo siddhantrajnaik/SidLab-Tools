@@ -160,7 +160,9 @@ a proxy the site calls, not into the bundle.
 
 ## Known gaps
 
-- The bundle is a single ~660 KB chunk with no route splitting.
+- Each tool page is a lazy-loaded chunk (`React.lazy` in `App.tsx`), so the entry bundle is
+  ~220 KB and a tool's code loads when its route is first opened; the Dashboard stays eager.
+  The PWA still precaches every chunk, so offline use is unaffected.
 - The primer designer's dimer screen is a stacking-energy heuristic over contiguous
   pairing; it does not model bulges, internal loops, or hairpin loop entropy the way
   mfold does.

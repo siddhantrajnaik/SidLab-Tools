@@ -1,59 +1,63 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
-import Dilution from './pages/Dilution';
-import Molarity from './pages/Molarity';
-import Protocols from './pages/Protocols';
-import PhCalculator from './pages/PhCalculator';
-import ProteinConc from './pages/ProteinConc';
-import PercentSol from './pages/PercentSol';
-import OopsCalculator from './pages/OopsCalculator';
-import PrimerAnalysis from './pages/PrimerAnalysis';
-import SdsPage from './pages/SdsPage';
-import CellCount from './pages/CellCount';
-import Logarithm from './pages/Logarithm';
-import LabTimer from './pages/LabTimer';
-import FastaCleaner from './pages/FastaCleaner';
-import RestrictionFinder from './pages/RestrictionFinder';
-import Gibson from './pages/Gibson';
-import Digest from './pages/Digest';
-import SerialDilution from './pages/SerialDilution';
-import LiquidStock from './pages/LiquidStock';
-import IonicStrength from './pages/IonicStrength';
-import AmmoniumSulfate from './pages/AmmoniumSulfate';
-import StandardCurve from './pages/StandardCurve';
-import GelLoading from './pages/GelLoading';
-import Titer from './pages/Titer';
-import Tcid50 from './pages/Tcid50';
-import Ic50 from './pages/Ic50';
-import PowerSampleSize from './pages/PowerSampleSize';
-import ZFactor from './pages/ZFactor';
-import DetectionLimit from './pages/DetectionLimit';
-import GoldenGate from './pages/GoldenGate';
-import Transfection from './pages/Transfection';
-import Osmolarity from './pages/Osmolarity';
-import Outlier from './pages/Outlier';
-import ImageCredits from './pages/ImageCredits';
-import CookiesPolicy from './pages/CookiesPolicy';
-import AiIllustrator from './pages/AiIllustrator';
-import Centrifuge from './pages/Centrifuge';
-import NucleicAcid from './pages/NucleicAcid';
-import Ligation from './pages/Ligation';
-import SeqToolkit from './pages/SeqToolkit';
-import MolWeight from './pages/MolWeight';
-import ProteinProps from './pages/ProteinProps';
-import BufferSelector from './pages/BufferSelector';
-import QpcrCalculator from './pages/QpcrCalculator';
-import SeedingCalculator from './pages/SeedingCalculator';
-import OligoResuspension from './pages/OligoResuspension';
-import MediaStocks from './pages/MediaStocks';
-import GrowthCalculator from './pages/GrowthCalculator';
-import AgaroseGel from './pages/AgaroseGel';
-import CopyNumber from './pages/CopyNumber';
-import DecayCalculator from './pages/DecayCalculator';
-import TransformationEfficiency from './pages/TransformationEfficiency';
-import EnzymeKinetics from './pages/EnzymeKinetics';
+
+// Each tool is its own chunk, loaded when its route is first opened, so the landing page
+// no longer ships all 50 calculators in one bundle. The Dashboard stays eager for a fast
+// first paint.
+const Dilution = lazy(() => import('./pages/Dilution'));
+const Molarity = lazy(() => import('./pages/Molarity'));
+const Protocols = lazy(() => import('./pages/Protocols'));
+const PhCalculator = lazy(() => import('./pages/PhCalculator'));
+const ProteinConc = lazy(() => import('./pages/ProteinConc'));
+const PercentSol = lazy(() => import('./pages/PercentSol'));
+const OopsCalculator = lazy(() => import('./pages/OopsCalculator'));
+const PrimerAnalysis = lazy(() => import('./pages/PrimerAnalysis'));
+const SdsPage = lazy(() => import('./pages/SdsPage'));
+const CellCount = lazy(() => import('./pages/CellCount'));
+const Logarithm = lazy(() => import('./pages/Logarithm'));
+const LabTimer = lazy(() => import('./pages/LabTimer'));
+const FastaCleaner = lazy(() => import('./pages/FastaCleaner'));
+const RestrictionFinder = lazy(() => import('./pages/RestrictionFinder'));
+const Gibson = lazy(() => import('./pages/Gibson'));
+const Digest = lazy(() => import('./pages/Digest'));
+const SerialDilution = lazy(() => import('./pages/SerialDilution'));
+const LiquidStock = lazy(() => import('./pages/LiquidStock'));
+const IonicStrength = lazy(() => import('./pages/IonicStrength'));
+const AmmoniumSulfate = lazy(() => import('./pages/AmmoniumSulfate'));
+const StandardCurve = lazy(() => import('./pages/StandardCurve'));
+const GelLoading = lazy(() => import('./pages/GelLoading'));
+const Titer = lazy(() => import('./pages/Titer'));
+const Tcid50 = lazy(() => import('./pages/Tcid50'));
+const Ic50 = lazy(() => import('./pages/Ic50'));
+const PowerSampleSize = lazy(() => import('./pages/PowerSampleSize'));
+const ZFactor = lazy(() => import('./pages/ZFactor'));
+const DetectionLimit = lazy(() => import('./pages/DetectionLimit'));
+const GoldenGate = lazy(() => import('./pages/GoldenGate'));
+const Transfection = lazy(() => import('./pages/Transfection'));
+const Osmolarity = lazy(() => import('./pages/Osmolarity'));
+const Outlier = lazy(() => import('./pages/Outlier'));
+const ImageCredits = lazy(() => import('./pages/ImageCredits'));
+const CookiesPolicy = lazy(() => import('./pages/CookiesPolicy'));
+const AiIllustrator = lazy(() => import('./pages/AiIllustrator'));
+const Centrifuge = lazy(() => import('./pages/Centrifuge'));
+const NucleicAcid = lazy(() => import('./pages/NucleicAcid'));
+const Ligation = lazy(() => import('./pages/Ligation'));
+const SeqToolkit = lazy(() => import('./pages/SeqToolkit'));
+const MolWeight = lazy(() => import('./pages/MolWeight'));
+const ProteinProps = lazy(() => import('./pages/ProteinProps'));
+const BufferSelector = lazy(() => import('./pages/BufferSelector'));
+const QpcrCalculator = lazy(() => import('./pages/QpcrCalculator'));
+const SeedingCalculator = lazy(() => import('./pages/SeedingCalculator'));
+const OligoResuspension = lazy(() => import('./pages/OligoResuspension'));
+const MediaStocks = lazy(() => import('./pages/MediaStocks'));
+const GrowthCalculator = lazy(() => import('./pages/GrowthCalculator'));
+const AgaroseGel = lazy(() => import('./pages/AgaroseGel'));
+const CopyNumber = lazy(() => import('./pages/CopyNumber'));
+const DecayCalculator = lazy(() => import('./pages/DecayCalculator'));
+const TransformationEfficiency = lazy(() => import('./pages/TransformationEfficiency'));
+const EnzymeKinetics = lazy(() => import('./pages/EnzymeKinetics'));
 
 const App: React.FC = () => {
   // The removed ad panel stored banner images as base64 in localStorage, up to 2 MB per
@@ -73,6 +77,7 @@ const App: React.FC = () => {
   return (
     <HashRouter>
       <Layout>
+        <Suspense fallback={<div className="py-24 text-center text-slate-400 text-sm">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/dilution" element={<Dilution />} />
@@ -129,6 +134,7 @@ const App: React.FC = () => {
           <Route path="/kinetics" element={<EnzymeKinetics />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </Layout>
     </HashRouter>
   );
